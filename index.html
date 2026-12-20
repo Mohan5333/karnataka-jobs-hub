@@ -9,14 +9,30 @@
   <meta property="og:title" content="Karnataka Jobs Hub | ಉದ್ಯೋಗ ಕೇಂದ್ರ Jobs Hub" />
   <meta property="og:description" content="Latest Karnataka &amp; Central Government Job Notifications, Admit Cards, Results, and Exam Updates." />
   <meta property="og:type" content="website" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261221" />
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-title">Karnataka Jobs Hub</span>
-        <span class="brand-sub">ಉದ್ಯೋಗ ಕೇಂದ್ರ Jobs Hub</span>
+      <a class="brand" href="index.html" aria-label="Karnataka Jobs Hub - ಉದ್ಯೋಗ ಕೇಂದ್ರ">
+        <svg class="brand-emblem" viewBox="0 0 48 48" role="img" aria-hidden="true">
+          <defs>
+            <linearGradient id="kjhGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6" />
+              <stop offset="100%" stop-color="#ea580c" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#kjhGrad)" />
+          <path d="M14 14h5v8l8-8h6l-9 9 10 11h-6.5l-7.5-8.2-1 1V34h-5V14z" fill="#ffffff" />
+          <circle cx="36" cy="14" r="3" fill="#fcd34d" />
+        </svg>
+        <span class="brand-static">Karnataka</span>
+        <span class="studio-scroller" aria-hidden="true">
+          <span class="studio-track">
+            <span>Jobs Hub</span>
+            <span class="kn-text">ಉದ್ಯೋಗ ಕೇಂದ್ರ</span>
+          </span>
+        </span>
       </a>
       <nav class="main-nav" aria-label="Main Navigation">
         <a href="index.html">Home</a>
@@ -41,10 +57,28 @@
     <div class="container hero-inner">
       <h1>Find Your Dream Government Job</h1>
       <p>Get the latest updates on KPSC, KEA, Railway, Police, Teacher, Central &amp; State Govt Jobs.</p>
-      <form id="search-form" class="search-form" role="search">
-        <input id="search-input" type="search" placeholder="Search KPSC, KEA, Teacher, Railway, Police, SSLC, Degree..." aria-label="Search jobs" />
-        <button type="submit">Search</button>
-      </form>
+      <div class="search-wrap">
+        <svg id="hero-ninja" class="ninja-mascot" viewBox="0 0 76 54" role="img" aria-label="Karnataka Jobs Hub Ninja Mascot">
+          <g class="ninja-band">
+            <path d="M46 16 L64 8 L58 17 L68 21 L46 20 Z" fill="#ea580c" />
+          </g>
+          <g class="ninja-sword">
+            <rect x="44" y="26" width="24" height="3" rx="1" fill="#e2e8f0" transform="rotate(-18 44 26)" />
+            <rect x="40" y="25" width="6" height="5" rx="1" fill="#f59e0b" transform="rotate(-18 44 26)" />
+          </g>
+          <ellipse cx="32" cy="24" rx="17" ry="15" fill="#0f172a" />
+          <rect x="15" y="14" width="34" height="5" rx="2" fill="#ea580c" />
+          <rect x="20" y="21" width="24" height="8" rx="4" fill="#fcd34d" />
+          <circle cx="27" cy="25" r="2.2" fill="#0f172a" />
+          <circle cx="37" cy="25" r="2.2" fill="#0f172a" />
+          <ellipse cx="22" cy="40" rx="6" ry="4" fill="#0f172a" />
+          <ellipse cx="42" cy="40" rx="6" ry="4" fill="#0f172a" />
+        </svg>
+        <form id="search-form" class="search-form" role="search">
+          <input id="search-input" type="search" placeholder="Search KPSC, KEA, Teacher, Railway, Police, SSLC, Degree..." aria-label="Search jobs" />
+          <button type="submit">Search</button>
+        </form>
+      </div>
       <div class="pill-bar">
         <a class="pill" href="category.html?cat=Karnataka+Jobs">ಕರ್ನಾಟಕ ಉದ್ಯೋಗಗಳು</a>
         <a class="pill" href="category.html?cat=Central+Jobs">ಕೇಂದ್ರ ಉದ್ಯೋಗಗಳು</a>
@@ -205,8 +239,38 @@
     </div>
   </footer>
 
+  <!-- Resting Ninja perched at bottom-right corner on scroll (sword down, head bowed) -->
+  <svg id="docked-ninja" class="ninja-docked" viewBox="0 0 72 60" role="img" aria-hidden="true">
+    <path d="M45 26 L60 22 L54 29 L62 33 L45 30 Z" fill="#ea580c" />
+    <!-- Katana resting vertically downward -->
+    <rect x="14" y="24" width="3.5" height="32" rx="1" fill="#e2e8f0" />
+    <rect x="11" y="23" width="9.5" height="3" rx="1" fill="#f59e0b" />
+    <!-- Kneeling body -->
+    <ellipse cx="34" cy="46" rx="16" ry="10" fill="#0f172a" />
+    <!-- Bowed head -->
+    <ellipse cx="33" cy="29" rx="15" ry="13" fill="#0f172a" transform="rotate(14 33 29)" />
+    <rect x="19" y="20" width="28" height="4.5" rx="2" fill="#ea580c" transform="rotate(14 33 29)" />
+    <rect x="23" y="28" width="20" height="6.5" rx="3" fill="#fcd34d" transform="rotate(14 33 29)" />
+    <line x1="27" y1="31" x2="31" y2="32" stroke="#0f172a" stroke-width="2" stroke-linecap="round" />
+    <line x1="35" y1="33" x2="39" y2="34" stroke="#0f172a" stroke-width="2" stroke-linecap="round" />
+  </svg>
+
   <script src="js/ads-config.js"></script>
   <script src="js/ads-loader.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const heroNinja = document.getElementById('hero-ninja');
+      const dockedNinja = document.getElementById('docked-ninja');
+      if (!heroNinja || !dockedNinja) return;
+      const syncNinja = () => {
+        const scrolled = window.scrollY > 220;
+        dockedNinja.classList.toggle('is-visible', scrolled);
+        heroNinja.classList.toggle('ninja-hero-hidden', scrolled);
+      };
+      window.addEventListener('scroll', syncNinja, { passive: true });
+      syncNinja();
+    })();
+  </script>
 </body>
 </html>

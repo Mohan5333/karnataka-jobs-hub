@@ -184,15 +184,20 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
   <meta property="og:description" content="{summary_esc}" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="{canonical}" />
-  <link rel="stylesheet" href="../css/style.css?v=20261220" />
+  <link rel="stylesheet" href="../css/style.css?v=20261221" />
   <script type="application/ld+json">{ld_json}</script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="../index.html">
-        <span class="brand-title">Karnataka Jobs Hub</span>
-        <span class="brand-sub">ಉದ್ಯೋಗ ಕೇಂದ್ರ Jobs Hub</span>
+      <a class="brand" href="../index.html" aria-label="Karnataka Jobs Hub - ಉದ್ಯೋಗ ಕೇಂದ್ರ">
+        <span class="brand-static">Karnataka</span>
+        <span class="studio-scroller" aria-hidden="true">
+          <span class="studio-track">
+            <span>Jobs Hub</span>
+            <span class="kn-text">ಉದ್ಯೋಗ ಕೇಂದ್ರ</span>
+          </span>
+        </span>
       </a>
       <nav class="main-nav" aria-label="Main Navigation">
         <a href="../index.html">Home</a>

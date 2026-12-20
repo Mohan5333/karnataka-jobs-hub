@@ -22,7 +22,8 @@
 body {
   margin: 0;
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans Kannada", sans-serif;
-  background: var(--bg);
+  background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 45%, #fff7ed 100%);
+  background-attachment: fixed;
   color: var(--text);
   line-height: 1.55;
   font-size: 15px;
@@ -57,31 +58,155 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 }
 
 .brand {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: #fff;
   text-decoration: none;
 }
-.brand:hover { text-decoration: none; opacity: 0.95; }
-.brand-title { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
-.brand-sub { font-size: 0.78rem; color: #dbeafe; font-weight: 500; }
+.brand:hover { text-decoration: none; opacity: 0.96; }
+.brand-static {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+.studio-scroller {
+  display: inline-block;
+  height: 1.45em;
+  overflow: hidden;
+  vertical-align: middle;
+  font-size: 1.32rem;
+  font-weight: 800;
+  line-height: 1.45em;
+  background: linear-gradient(135deg, #93c5fd 0%, #fb923c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.studio-track {
+  display: flex;
+  flex-direction: column;
+  animation: kjh-scroll-brand 5s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+}
+.studio-track span {
+  height: 1.45em;
+  line-height: 1.45em;
+  white-space: nowrap;
+}
+.kn-text {
+  font-family: "Noto Sans Kannada", "Segoe UI", system-ui, sans-serif;
+}
+@keyframes kjh-scroll-brand {
+  0%, 38% { transform: translateY(0); }
+  50%, 88% { transform: translateY(-50%); }
+  100% { transform: translateY(0); }
+}
+
+/* Ninja Mascot: slides across search bar with sword slash, then rests bottom-right on scroll */
+.search-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin-top: 32px;
+}
+.brand-emblem {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+.ninja-mascot {
+  position: absolute;
+  top: -40px;
+  right: 14px;
+  width: 64px;
+  height: 46px;
+  pointer-events: none;
+  z-index: 90;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: kjh-ninja-slide-in 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.ninja-sword {
+  transform-origin: 42px 28px;
+  animation: kjh-sword-slash 1.4s ease-in-out 0.3s 1 both, kjh-sword-idle 3.6s ease-in-out 2s infinite;
+}
+.ninja-band {
+  transform-origin: 44px 18px;
+  animation: kjh-band-wave 1.8s ease-in-out infinite;
+}
+@keyframes kjh-ninja-slide-in {
+  0% { transform: translateX(-420px) scaleX(1); opacity: 0; }
+  20% { opacity: 1; }
+  75% { transform: translateX(10px) rotate(-6deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+@keyframes kjh-sword-slash {
+  0% { transform: rotate(-55deg); }
+  35% { transform: rotate(28deg); }
+  65% { transform: rotate(-38deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes kjh-sword-idle {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-8deg); }
+}
+@keyframes kjh-band-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(9deg); }
+}
+
+/* Resting perched state at bottom-right corner on scroll */
+.ninja-docked {
+  position: fixed;
+  bottom: 14px;
+  right: 16px;
+  width: 62px;
+  height: 50px;
+  z-index: 95;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(30px) scale(0.9);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.35));
+}
+.ninja-docked.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.ninja-hero-hidden {
+  opacity: 0 !important;
+  transform: translateY(20px) scale(0.7) !important;
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
 
 .main-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 7px;
 }
 .main-nav a {
   color: #fff;
-  font-size: 0.86rem;
-  font-weight: 600;
-  padding: 6px 10px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1);
-  transition: background 0.15s ease;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
+.main-nav a:nth-child(1) { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+.main-nav a:nth-child(2) { background: linear-gradient(135deg, #0d9488, #0f766e); }
+.main-nav a:nth-child(3) { background: linear-gradient(135deg, #16a34a, #15803d); }
+.main-nav a:nth-child(4) { background: linear-gradient(135deg, #ea580c, #c2410c); }
+.main-nav a:nth-child(5) { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+.main-nav a:nth-child(6) { background: linear-gradient(135deg, #0284c7, #0369a1); }
+.main-nav a:nth-child(7) { background: linear-gradient(135deg, #d97706, #b45309); }
+.main-nav a:nth-child(8) { background: linear-gradient(135deg, #dc2626, #b91c1c); }
 .main-nav a:hover {
-  background: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+  filter: brightness(1.1);
   text-decoration: none;
 }
 
@@ -95,11 +220,15 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
   text-align: center;
 }
 
-/* Hero + Search */
+/* Hero + Search (Blogger vibrant navy-to-blue gradient + dot pattern) */
 .hero {
-  background: linear-gradient(180deg, #eaf3fc 0%, #f4f6f9 100%);
-  border-bottom: 1px solid var(--border);
-  padding: 18px 0 14px;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, #0f172a 0%, #1d4ed8 60%, #2563eb 100%);
+  background-size: 20px 20px, 100% 100%;
+  border-bottom: 3px solid #ea580c;
+  padding: 24px 0 18px;
+  color: #ffffff;
 }
 .hero-inner {
   display: flex;
@@ -110,42 +239,43 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 }
 .hero h1 {
   margin: 0;
-  font-size: 1.55rem;
-  color: var(--primary-dark);
+  font-size: 1.65rem;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
 .hero p {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.95rem;
+  color: #e2e8f0;
+  font-size: 0.96rem;
 }
 
 .search-form {
   display: flex;
   width: 100%;
   max-width: 640px;
-  margin-top: 6px;
-  box-shadow: var(--shadow);
-  border-radius: var(--radius);
+  margin-top: 0;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+  border-radius: 8px;
   overflow: hidden;
-  border: 1px solid var(--primary);
+  border: 2px solid rgba(255, 255, 255, 0.28);
   background: #fff;
 }
 .search-form input {
   flex: 1;
   border: 0;
-  padding: 11px 14px;
-  font-size: 0.95rem;
+  padding: 12px 15px;
+  font-size: 0.96rem;
   outline: none;
 }
 .search-form button {
-  background: var(--primary);
-  color: #fff;
+  background: linear-gradient(135deg, #ff9800, #ea580c);
+  color: #0f172a;
   border: 0;
-  padding: 0 20px;
-  font-weight: 700;
+  padding: 0 22px;
+  font-weight: 800;
   cursor: pointer;
 }
-.search-form button:hover { background: var(--primary-dark); }
+.search-form button:hover { filter: brightness(1.08); }
 
 /* Quick category pills */
 .pill-bar {
