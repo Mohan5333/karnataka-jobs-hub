@@ -1,30 +1,59 @@
-// Karnataka Jobs Hub — Monetization Configuration
-// =================================================
-// Paste your OWN Google AdSense and/or Adsterra codes below once approved.
-// While disabled (empty strings), clean non-intrusive placeholder boxes
-// are hidden automatically so visitors see a fast, clean website.
+// Karnataka Jobs Hub — Multi-Network Monetization Configuration
+// ===============================================================
+// Paste your OWN Publisher IDs / Zone scripts below after approval.
+// Keep enabled: false until you add your real ID so the site stays clean and fast.
+// NOTE: Avoid popunders/redirects while applying for Google AdSense review.
 
 window.ADS_CONFIG = {
-  // 1. Google AdSense (preferred for primary approval)
+  // 1. Google AdSense (primary network)
   adsense: {
     enabled: true,
     clientId: "ca-pub-8143447955968055", // Carried over from karnatakajobshub.blogspot.com
     slots: {
-      headerBanner: "",   // Optional: paste specific Responsive Display Ad unit ID
-      inArticleTop: "",   // Optional: paste In-article ad unit ID
-      inArticleMid: "",   // Optional: paste In-article mid ad unit ID
-      sidebarRect: "",    // Optional: paste 300x250 sidebar ad unit ID
-      footerBanner: ""    // Optional: paste Footer responsive banner unit ID
+      headerBanner: "",
+      inArticleTop: "",
+      inArticleMid: "",
+      sidebarRect: "",
+      footerBanner: ""
     }
   },
 
-  // 2. Adsterra (non-intrusive banner / native bar slots only)
-  // NOTE: Keep aggressive popunders/redirects OFF during Google AdSense review.
+  // 2. Adsterra (non-intrusive banner / native bar only)
   adsterra: {
-    enabled: false, // Set to true after adding your Adsterra banner/native keys
-    nativeBannerScript: "", // Paste Adsterra Native Banner invoke.js URL
-    nativeBannerContainerId: "", // Container ID provided by Adsterra
-    banner728x90Script: "", // Optional 728x90 desktop banner invoke script URL
-    banner300x250Script: "" // Optional 300x250 sidebar banner invoke script URL
+    enabled: false,
+    nativeBannerScript: "",
+    nativeBannerContainerId: "",
+    banner728x90Script: "",
+    banner300x250Script: ""
+  },
+
+  // 3. Media.net (Yahoo/Bing contextual ads — best on custom domain)
+  medianet: {
+    enabled: false,
+    cid: "",      // Your Media.net Customer ID
+    crid: "",     // Ad unit crid
+    size: "300x250"
+  },
+
+  // 4. Monetag (non-intrusive vignette / in-page banner)
+  monetag: {
+    enabled: false,
+    scriptUrl: "",
+    zoneId: ""
+  },
+
+  // 5. Ezoic (enable after connecting custom domain & DNS)
+  ezoic: {
+    enabled: false,
+    scriptUrl: ""
+  },
+
+  // 6. Optional Exam-Book Affiliate Box (Amazon / Flipkart affiliate links)
+  affiliates: {
+    enabled: false,
+    heading: "Recommended Study Books (KPSC / KEA / RRB / PSI)",
+    items: [
+      // { title: "KPSC FDA / SDA Guide", url: "https://your-affiliate-link" }
+    ]
   }
 };

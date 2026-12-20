@@ -1,10 +1,10 @@
-// Loads Google AdSense and/or Adsterra non-intrusive ad slots from window.ADS_CONFIG.
+// Multi-network ad loader for Karnataka Jobs Hub.
+// Safely reads window.ADS_CONFIG and only injects networks that are enabled with real IDs.
 (function () {
   const cfg = window.ADS_CONFIG;
   if (!cfg) return;
 
   const slots = document.querySelectorAll('.ad-slot[data-ad-slot]');
-  if (!slots.length) return;
 
   // 1. Google AdSense
   if (cfg.adsense && cfg.adsense.enabled && cfg.adsense.clientId) {
@@ -18,7 +18,6 @@
       const slotName = el.getAttribute('data-ad-slot');
       const slotId = cfg.adsense.slots && cfg.adsense.slots[slotName];
       if (!slotId) return;
-
       el.classList.add('ad-active');
       el.innerHTML = `
         <span class="ad-label">Advertisement</span>
@@ -32,25 +31,76 @@
       try {
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       } catch (e) {
-        // Ignore preview errors when offline or blocked
+        // Ignore offline/blocked preview errors
       }
     });
-    return;
   }
 
-  // 2. Adsterra fallback (native/banner only — no popunders)
-  if (cfg.adsterra && cfg.adsterra.enabled && cfg.adsterra.nativeBannerScript) {
-    slots.forEach((el) => {
-      const slotName = el.getAttribute('data-ad-slot');
-      if (slotName === 'inArticleMid' && cfg.adsterra.nativeBannerContainerId) {
-        el.classList.add('ad-active');
-        el.innerHTML = `<span class="ad-label">Sponsored</span><div id="${cfg.adsterra.nativeBannerContainerId}"></div>`;
-        const s = document.createElement('script');
-        s.async = true;
-        s.setAttribute('data-cfasync', 'false');
-        s.src = cfg.adsterra.nativeBannerScript;
-        el.appendChild(s);
-      }
-    });
+  // 2. Adsterra (non-intrusive native banner only)
+  if (cfg.adsterra && cfg.adsterra.enabled && cfg.adsterra.nativeBannerScript && cfg.adsterra.nativeBannerContainerId) {
+    const target = document.querySelector('.ad-slot[data-ad-slot="inArticleMid"]');
+    if (target && !target.classList.contains('ad-active')) {
+      target.classList.add('ad-active');
+      target.innerHTML = `<span class="ad-label">Sponsored</span><div id="${cfg.adsterra.nativeBannerContainerId}"></div>`;
+      const s = document.createElement('script');
+      s.async = true;
+      s.setAttribute('data-cfasync', 'false');
+      s.src = cfg.adsterra.nativeBannerScript;
+      target.appendChild(s);
+    }
+  }
+
+  // 3. Media.net contextual ad
+  if (cfg.medianet && cfg.medianet.enabled && cfg.medianet.cid && cfg.medianet.crid) {
+    const target = document.querySelector('.ad-slot[data-ad-slot="sidebarRect"]');
+    if (target && !target.classList.contains('ad-active')) {
+      target.classList.add('ad-active');
+      const divId = `medianet-${cfg.medianet.crid}`;
+      target.innerHTML = `<span class="ad-label">Advertisement</span><div id="${divId}"></div>`;
+      window._mNHandle = window._mNHandle || {};
+      window._mNHandle.queue = window._mNHandle.queue || [];
+      window.medianet_width = (cfg.medianet.size || '300x250').split('x')[0];
+      window.medianet_height = (cfg.medianet.size || '300x250').split('x')[1];
+      window.medianet_crid = cfg.medianet.crid;
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://contextual.media.net/dmedianet.js?cid=${encodeURIComponent(cfg.medianet.cid)}`;
+      document.head.appendChild(s);
+    }
+  }
+
+  // 4. Monetag (non-intrusive script tag)
+  if (cfg.monetag && cfg.monetag.enabled && cfg.monetag.scriptUrl) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.setAttribute('data-cfasync', 'false');
+    if (cfg.monetag.zoneId) s.setAttribute('data-zone', cfg.monetag.zoneId);
+    s.src = cfg.monetag.scriptUrl;
+    document.head.appendChild(s);
+  }
+
+  // 5. Ezoic
+  if (cfg.ezoic && cfg.ezoic.enabled && cfg.ezoic.scriptUrl) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = cfg.ezoic.scriptUrl;
+    document.head.appendChild(s);
+  }
+
+  // 6. Optional Exam-Book Affiliate Widget
+  if (cfg.affiliates && cfg.affiliates.enabled && Array.isArray(cfg.affiliates.items) && cfg.affiliates.items.length) {
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar) {
+      const box = document.createElement('div');
+      box.className = 'card sidebar-card';
+      const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      box.innerHTML = `
+        <h3>${esc(cfg.affiliates.heading || 'Recommended Books')}</h3>
+        <ul class="sidebar-links">
+          ${cfg.affiliates.items.map((it) => `<li><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer sponsored">${esc(it.title)} &rarr;</a></li>`).join('')}
+        </ul>
+      `;
+      sidebar.appendChild(box);
+    }
   }
 })();
