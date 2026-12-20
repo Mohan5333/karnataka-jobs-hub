@@ -1,0 +1,42 @@
+name: Auto-Update Karnataka Jobs Hub
+
+on:
+  schedule:
+    # Runs automatically every 6 hours (UTC)
+    - cron: '0 */6 * * *'
+  workflow_dispatch: # Allows manual trigger from the GitHub Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update-jobs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install requests beautifulsoup4 feedparser
+
+      - name: Fetch official job feeds & rebuild articles/sitemap
+        run: python scripts/update_jobs.py
+
+      - name: Commit & push updated jobs if changed
+        run: |
+          git config user.name "Karnataka Jobs Hub Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/jobs.json jobs/ sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No new job updates found."
+          else
+            git commit -m "chore: auto-update job notifications ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi

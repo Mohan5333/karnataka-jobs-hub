@@ -1,0 +1,135 @@
+// Powers Karnataka Jobs Hub homepage: live stats, quick boxes, tables, and search.
+(function () {
+  const esc = (s) =>
+    String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const jobHref = (job) => `jobs/${encodeURIComponent(job.slug)}.html`;
+
+  async function init() {
+    let jobs = [];
+    try {
+      const res = await fetch('data/jobs.json', { cache: 'no-store' });
+      jobs = await res.json();
+    } catch (err) {
+      console.error('Failed to load jobs.json', err);
+      const tbody = document.getElementById('latest-jobs-body');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Unable to load job listings right now.</td></tr>';
+      return;
+    }
+
+    // Live stats counts
+    const totalEl = document.getElementById('stat-total');
+    const kaEl = document.getElementById('stat-ka');
+    const admitEl = document.getElementById('stat-admit');
+    const resultEl = document.getElementById('stat-results');
+
+    const kaJobs = jobs.filter((j) => j.state === 'Karnataka' || j.category === 'KPSC' || j.category === 'Karnataka Jobs');
+    const admitJobs = jobs.filter((j) => j.category === 'Admit Card');
+    const resultJobs = jobs.filter((j) => j.category === 'Results');
+
+    if (totalEl) totalEl.textContent = jobs.length;
+    if (kaEl) kaEl.textContent = kaJobs.length;
+    if (admitEl) admitEl.textContent = admitJobs.length;
+    if (resultEl) resultEl.textContent = resultJobs.length;
+
+    // Quick Highlight Boxes (FreeJobAlert style)
+    const boxesEl = document.getElementById('quick-boxes');
+    if (boxesEl) {
+      const colors = ['bg-blue', 'bg-green', 'bg-orange', 'bg-purple', 'bg-teal', 'bg-red'];
+      boxesEl.innerHTML = jobs.slice(0, 6).map((j, i) => `
+        <a class="quick-box ${colors[i % colors.length]}" href="${jobHref(j)}">
+          ${esc(j.title)}
+          <small>${esc(j.category)} &bull; ${esc(j.posted_date)}</small>
+        </a>
+      `).join('');
+    }
+
+    // Latest Notifications Table
+    const renderTable = (list) => {
+      const tbody = document.getElementById('latest-jobs-body');
+      if (!tbody) return;
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No matching notifications found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.slice(0, 20).map((j) => `
+        <tr>
+          <td>
+            <a class="job-link" href="${jobHref(j)}">${esc(j.title)}</a>
+            ${j.is_new ? '<span class="badge-new">New</span>' : ''}
+            <div style="font-size:0.78rem;color:#526071;">${esc(j.organization)}</div>
+          </td>
+          <td>${esc(j.category)}</td>
+          <td>${esc(j.education)}</td>
+          <td>
+            <strong>${esc(j.last_date)}</strong>
+            <div style="font-size:0.76rem;color:#64748b;">Posted: ${esc(j.posted_date)}</div>
+          </td>
+        </tr>
+      `).join('');
+    };
+
+    renderTable(jobs);
+
+    // Admit Card & Results dual boxes
+    const renderCompact = (id, list, emptyMsg) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!list.length) {
+        el.innerHTML = `<li class="empty-state">${esc(emptyMsg)}</li>`;
+        return;
+      }
+      el.innerHTML = list.slice(0, 6).map((j) => `
+        <li>
+          <a href="${jobHref(j)}"><strong>${esc(j.title)}</strong></a>
+          <span class="meta">${esc(j.organization)} &bull; ${esc(j.posted_date)}</span>
+        </li>
+      `).join('');
+    };
+
+    renderCompact('admit-card-list', admitJobs, 'Check back soon for new Admit Cards.');
+    renderCompact('results-list', resultJobs, 'Check back soon for new Exam Results.');
+
+    // Search form handling
+    const form = document.getElementById('search-form');
+    const input = document.getElementById('search-input');
+    if (form && input) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = input.value.trim();
+        if (!q) {
+          renderTable(jobs);
+          return;
+        }
+        window.location.href = `category.html?q=${encodeURIComponent(q)}`;
+      });
+
+      // Live filter preview while typing
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        if (!q) {
+          renderTable(jobs);
+          return;
+        }
+        const filtered = jobs.filter((j) =>
+          [j.title, j.organization, j.category, j.education, j.state].some((f) =>
+            String(f || '').toLowerCase().includes(q)
+          )
+        );
+        renderTable(filtered);
+      });
+    }
+
+    // Updated timestamp
+    const updEl = document.getElementById('last-updated');
+    if (updEl && jobs.length) {
+      updEl.textContent = `Last updated: ${jobs[0].posted_date}`;
+    }
+  }
+
+  init();
+})();

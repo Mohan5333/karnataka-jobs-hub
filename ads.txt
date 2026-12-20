@@ -1,0 +1,2 @@
+# ads.txt for Karnataka Jobs Hub
+google.com, pub-8143447955968055, DIRECT, f08c47fec0942fa0

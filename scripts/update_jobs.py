@@ -1,0 +1,398 @@
+#!/usr/bin/env python3
+"""
+Automated zero-touch job feed updater for Karnataka Jobs Hub.
+Reads public RSS feeds configured in data/sources.json, generates original
+structured royalty-free summary pages under jobs/<slug>.html, updates
+data/jobs.json, and rebuilds sitemap.xml.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+JOBS_DIR = ROOT / "jobs"
+JOBS_JSON = DATA_DIR / "jobs.json"
+SOURCES_JSON = DATA_DIR / "sources.json"
+SITEMAP_XML = ROOT / "sitemap.xml"
+
+try:
+    import feedparser  # type: ignore
+except ImportError:
+    feedparser = None
+
+try:
+    import requests  # type: ignore
+except ImportError:
+    requests = None
+
+
+def slugify(text: str, max_len: int = 70) -> str:
+    text = text.lower().strip()
+    text = re.sub(r"[^a-z0-9\s-]", "", text)
+    text = re.sub(r"[\s_-]+", "-", text).strip("-")
+    return (text[:max_len].rstrip("-")) or "job-notification"
+
+
+def infer_category(title: str, default_cat: str) -> str:
+    t = title.lower()
+    if any(k in t for k in ("admit card", "hall ticket", "call letter")):
+        return "Admit Card"
+    if any(k in t for k in ("result", "merit list", "cutoff", "cut off")):
+        return "Results"
+    if any(k in t for k in ("answer key", "key answer")):
+        return "Answer Key"
+    if "syllabus" in t or "exam pattern" in t:
+        return "Syllabus"
+    if any(k in t for k in ("railway", "rrb", "rrc", "swr")):
+        return "Railway"
+    if any(k in t for k in ("postal", "gds", "india post")):
+        return "Postal"
+    if any(k in t for k in ("bank", "ibps", "sbi", "rbi")):
+        return "Bank"
+    if any(k in t for k in ("police", "ksp", "si ", "constable")):
+        return "Police"
+    if any(k in t for k in ("teacher", "kset", "tet", "ctet", "lecturer", "professor")):
+        return "Teacher"
+    if any(k in t for k in ("kpsc", "kas", "fda", "sda", "kea")):
+        return "KPSC"
+    return default_cat
+
+
+def infer_org(title: str) -> str:
+    t = title.upper()
+    mapping = [
+        ("KPSC", "Karnataka Public Service Commission (KPSC)"),
+        ("KEA", "Karnataka Examinations Authority (KEA)"),
+        ("KSP", "Karnataka State Police (KSP)"),
+        ("RRB", "Railway Recruitment Board (RRB)"),
+        ("RRC", "Railway Recruitment Cell (RRC)"),
+        ("SSC", "Staff Selection Commission (SSC)"),
+        ("UPSC", "Union Public Service Commission (UPSC)"),
+        ("IBPS", "Institute of Banking Personnel Selection (IBPS)"),
+        ("SBI", "State Bank of India (SBI)"),
+        ("POST", "India Post"),
+        ("GDS", "India Post (GDS)"),
+        ("KSET", "Karnataka Examinations Authority (KEA)"),
+        ("EDUCATION", "Karnataka Education Department"),
+    ]
+    for key, val in mapping:
+        if key in t:
+            return val
+    return "Government of Karnataka / Central Govt"
+
+
+def infer_education(title: str) -> str:
+    t = title.lower()
+    if any(k in t for k in ("10th", "sslc", "matric")):
+        return "10th / SSLC"
+    if any(k in t for k in ("12th", "puc", "inter")):
+        return "12th / PUC"
+    if "iti" in t:
+        return "ITI"
+    if "diploma" in t:
+        return "Diploma"
+    if any(k in t for k in ("b.tech", "b.e", "engineer")):
+        return "B.E / B.Tech"
+    if any(k in t for k in ("teacher", "b.ed", "kset", "professor", "lecturer")):
+        return "Degree / PG / B.Ed"
+    if any(k in t for k in ("graduate", "degree", "any degree")):
+        return "Any Degree"
+    return "As per official notification"
+
+
+def clean_title(raw: str) -> str:
+    # Remove trailing " - Source Name" from Google News RSS titles
+    parts = raw.rsplit(" - ", 1)
+    title = parts[0].strip() if len(parts) == 2 and len(parts[1]) < 40 else raw.strip()
+    return re.sub(r"\s+", " ", title)
+
+
+def build_article_html(job: dict[str, Any], site_url: str) -> str:
+    title_esc = html.escape(job["title"])
+    org_esc = html.escape(job.get("organization", "Government Recruitment Board"))
+    cat_esc = html.escape(job.get("category", "Karnataka Jobs"))
+    state_esc = html.escape(job.get("state", "Karnataka"))
+    edu_esc = html.escape(job.get("education", "As per official notification"))
+    vac_esc = html.escape(str(job.get("vacancies", "Check Notification")))
+    posted_esc = html.escape(job.get("posted_date", ""))
+    last_date_esc = html.escape(job.get("last_date", "Check Official Notice"))
+    summary_esc = html.escape(job.get("summary", ""))
+    link_esc = html.escape(job.get("official_url", "#"))
+    slug = job["slug"]
+    canonical = f"{site_url}/jobs/{slug}.html"
+
+    ld_json = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": job["title"],
+            "description": job.get("summary", ""),
+            "datePublished": job.get("posted_date", ""),
+            "dateModified": job.get("posted_date", ""),
+            "author": {"@type": "Organization", "name": "Karnataka Jobs Hub"},
+            "publisher": {"@type": "Organization", "name": "Karnataka Jobs Hub"},
+            "mainEntityOfPage": canonical,
+        },
+        ensure_ascii=False,
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title_esc} | Karnataka Jobs Hub</title>
+  <meta name="description" content="{summary_esc}" />
+  <link rel="canonical" href="{canonical}" />
+  <meta property="og:title" content="{title_esc}" />
+  <meta property="og:description" content="{summary_esc}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="{canonical}" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <script type="application/ld+json">{ld_json}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-title">Karnataka Jobs Hub</span>
+        <span class="brand-sub">ಉದ್ಯೋಗ ಕೇಂದ್ರ Jobs Hub</span>
+      </a>
+      <nav class="main-nav" aria-label="Main Navigation">
+        <a href="../index.html">Home</a>
+        <a href="../category.html?cat=Karnataka+Jobs">Karnataka Jobs</a>
+        <a href="../category.html?cat=KPSC">KPSC / KEA</a>
+        <a href="../category.html?cat=Central+Jobs">Central Jobs</a>
+        <a href="../category.html?cat=Railway">Railway</a>
+        <a href="../category.html?cat=Admit+Card">Admit Card</a>
+        <a href="../category.html?cat=Results">Results</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-grid">
+    <article class="card article-card">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">Home</a> &raquo;
+        <a href="../category.html?cat={html.escape(job.get('category', 'Karnataka Jobs').replace(' ', '+'))}">{cat_esc}</a> &raquo;
+        <span>Details</span>
+      </nav>
+
+      <div class="article-badges">
+        <span class="badge badge-primary">{cat_esc}</span>
+        <span class="badge badge-state">{state_esc}</span>
+        <span class="badge badge-date">Posted: {posted_esc}</span>
+      </div>
+
+      <h1>{title_esc}</h1>
+      <p class="article-lead">{summary_esc}</p>
+
+      <div class="ad-slot" data-ad-slot="inArticleTop"></div>
+
+      <h2>Quick Overview / ಪ್ರಮುಖ ವಿವರಗಳು</h2>
+      <div class="table-wrap">
+        <table class="info-table">
+          <tbody>
+            <tr><th>Recruitment Board / Organization</th><td>{org_esc}</td></tr>
+            <tr><th>Category</th><td>{cat_esc}</td></tr>
+            <tr><th>Job Location</th><td>{state_esc}</td></tr>
+            <tr><th>Qualification Required</th><td>{edu_esc}</td></tr>
+            <tr><th>Total Vacancies</th><td>{vac_esc}</td></tr>
+            <tr><th>Posted Date</th><td>{posted_esc}</td></tr>
+            <tr><th>Last Date to Apply</th><td><strong>{last_date_esc}</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>How to Apply / ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ವಿಧಾನ</h2>
+      <ol class="steps-list">
+        <li>Click the official link below to open the source notification / recruitment portal.</li>
+        <li>Verify eligibility, age limit, educational qualification, and application fee in the official PDF.</li>
+        <li>Complete online registration, upload required documents, and submit before the last date.</li>
+        <li>Save or print a copy of your submitted application form for future reference.</li>
+      </ol>
+
+      <div class="ad-slot" data-ad-slot="inArticleMid"></div>
+
+      <div class="cta-box">
+        <h3>Important Links / ಪ್ರಮುಖ ಲಿಂಕ್‌ಗಳು</h3>
+        <div class="cta-buttons">
+          <a class="btn btn-primary" href="{link_esc}" target="_blank" rel="noopener noreferrer nofollow">Official Notification / Source &rarr;</a>
+          <a class="btn btn-secondary" href="../index.html">&larr; Back to All Jobs</a>
+        </div>
+      </div>
+
+      <p class="disclaimer-inline">
+        <strong>Note:</strong> Karnataka Jobs Hub publishes independent summaries for informational purposes only. Always confirm dates, vacancies, and eligibility on the official recruitment board website before applying.
+      </p>
+    </article>
+
+    <aside class="sidebar">
+      <div class="ad-slot" data-ad-slot="sidebarRect"></div>
+      <div class="card sidebar-card">
+        <h3>Job Categories</h3>
+        <ul class="sidebar-links">
+          <li><a href="../category.html?cat=Karnataka+Jobs">Karnataka State Govt Jobs</a></li>
+          <li><a href="../category.html?cat=KPSC">KPSC &amp; KEA Notifications</a></li>
+          <li><a href="../category.html?cat=Central+Jobs">Central Govt Jobs (SSC / UPSC)</a></li>
+          <li><a href="../category.html?cat=Railway">Railway Jobs (RRB / RRC)</a></li>
+          <li><a href="../category.html?cat=Bank">Banking Jobs (IBPS / SBI)</a></li>
+          <li><a href="../category.html?cat=Postal">India Post / GDS Jobs</a></li>
+          <li><a href="../category.html?cat=Police">Police Department (KSP)</a></li>
+          <li><a href="../category.html?cat=Teacher">Teaching &amp; KSET Jobs</a></li>
+          <li><a href="../category.html?cat=Admit+Card">Admit Cards / Hall Tickets</a></li>
+          <li><a href="../category.html?cat=Results">Exam Results &amp; Merit Lists</a></li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 Karnataka Jobs Hub (ಉದ್ಯೋಗ ಕೇಂದ್ರ Jobs Hub). Independent Job Information Portal.</p>
+      <div class="footer-links">
+        <a href="../index.html">Home</a>
+        <a href="../about.html">About Us</a>
+        <a href="../contact.html">Contact Us</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/ads-config.js"></script>
+  <script src="../js/ads-loader.js"></script>
+</body>
+</html>
+"""
+
+
+def rebuild_sitemap(jobs: list[dict[str, Any]], site_url: str) -> None:
+    today = dt.date.today().isoformat()
+    static_pages = [
+        f"{site_url}/",
+        f"{site_url}/category.html",
+        f"{site_url}/about.html",
+        f"{site_url}/contact.html",
+        f"{site_url}/privacy.html",
+        f"{site_url}/disclaimer.html",
+    ]
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for url in static_pages:
+        lines.append(
+            f"  <url><loc>{html.escape(url)}</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>"
+        )
+    for job in jobs:
+        loc = f"{site_url}/jobs/{job['slug']}.html"
+        lastmod = job.get("posted_date") or today
+        lines.append(
+            f"  <url><loc>{html.escape(loc)}</loc><lastmod>{html.escape(lastmod)}</lastmod><changefreq>weekly</changefreq></url>"
+        )
+    lines.append("</urlset>")
+    SITEMAP_XML.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    sources = json.loads(SOURCES_JSON.read_text(encoding="utf-8"))
+    site_url = sources.get("site_url", "https://mohan5333.github.io/karnataka-jobs-hub").rstrip("/")
+    max_per_feed = int(sources.get("max_items_per_feed", 6))
+    max_total = int(sources.get("max_total_jobs", 120))
+
+    existing_jobs: list[dict[str, Any]] = []
+    if JOBS_JSON.exists():
+        existing_jobs = json.loads(JOBS_JSON.read_text(encoding="utf-8"))
+
+    seen_slugs = {j["slug"] for j in existing_jobs}
+    seen_titles = {j["title"].lower().strip() for j in existing_jobs}
+    new_count = 0
+
+    if feedparser is not None and requests is not None:
+        headers = {"User-Agent": "KarnatakaJobsHubBot/1.0 (+https://mohan5333.github.io/karnataka-jobs-hub/)"}
+        for feed in sources.get("feeds", []):
+            url = feed["url"]
+            try:
+                resp = requests.get(url, timeout=20, headers=headers)
+                resp.raise_for_status()
+                parsed = feedparser.parse(resp.content)
+            except Exception as exc:
+                print(f"[WARN] Could not fetch {feed['name']}: {exc}", file=sys.stderr)
+                continue
+
+            for entry in parsed.entries[:max_per_feed]:
+                title = clean_title(entry.get("title", ""))
+                if not title or title.lower() in seen_titles:
+                    continue
+                slug = slugify(title)
+                if slug in seen_slugs:
+                    continue
+
+                pub_date = dt.date.today().isoformat()
+                if getattr(entry, "published_parsed", None):
+                    p = entry.published_parsed
+                    pub_date = f"{p.tm_year:04d}-{p.tm_mon:02d}-{p.tm_mday:02d}"
+
+                cat = infer_category(title, feed.get("category", "Karnataka Jobs"))
+                org = infer_org(title)
+                edu = infer_education(title)
+                state = feed.get("state", "Karnataka")
+                link = entry.get("link", "#")
+
+                summary = (
+                    f"{org} has published an update regarding {title}. "
+                    f"Candidates looking for {cat} opportunities in {state} can review key highlights, "
+                    f"qualification requirements ({edu}), and access the official notification link below."
+                )
+
+                job = {
+                    "id": slug,
+                    "slug": slug,
+                    "title": title,
+                    "organization": org,
+                    "category": cat,
+                    "state": state,
+                    "education": edu,
+                    "vacancies": "Check Notification",
+                    "posted_date": pub_date,
+                    "last_date": "Check Official Notice",
+                    "summary": summary,
+                    "official_url": link,
+                    "is_new": True,
+                    "source": feed.get("name", "Official Feed"),
+                }
+                existing_jobs.insert(0, job)
+                seen_slugs.add(slug)
+                seen_titles.add(title.lower())
+                new_count += 1
+    else:
+        print("[INFO] feedparser/requests not installed; regenerating HTML pages & sitemap only.")
+
+    # Sort newest first and cap total
+    existing_jobs.sort(key=lambda j: j.get("posted_date", ""), reverse=True)
+    existing_jobs = existing_jobs[:max_total]
+
+    JOBS_DIR.mkdir(parents=True, exist_ok=True)
+    JOBS_JSON.write_text(json.dumps(existing_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    for job in existing_jobs:
+        (JOBS_DIR / f"{job['slug']}.html").write_text(
+            build_article_html(job, site_url), encoding="utf-8"
+        )
+
+    rebuild_sitemap(existing_jobs, site_url)
+    print(f"[OK] Added {new_count} new jobs. Total jobs: {len(existing_jobs)}. Rebuilt HTML pages & sitemap.xml.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

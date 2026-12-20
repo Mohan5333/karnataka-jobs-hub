@@ -1,0 +1,44 @@
+{
+  "site_url": "https://mohan5333.github.io/karnataka-jobs-hub",
+  "site_name": "Karnataka Jobs Hub",
+  "max_items_per_feed": 6,
+  "max_total_jobs": 120,
+  "feeds": [
+    {
+      "name": "KPSC & Karnataka Govt Jobs",
+      "category": "KPSC",
+      "state": "Karnataka",
+      "url": "https://news.google.com/rss/search?q=KPSC+OR+KEA+Karnataka+recruitment+notification+2026&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "name": "Karnataka Police & Teacher Jobs",
+      "category": "Teacher",
+      "state": "Karnataka",
+      "url": "https://news.google.com/rss/search?q=Karnataka+teacher+OR+police+recruitment+vacancy+2026&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "name": "Railway (RRB) Jobs",
+      "category": "Railway",
+      "state": "All India",
+      "url": "https://news.google.com/rss/search?q=RRB+railway+recruitment+notification+vacancy+2026&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "name": "Central Govt & SSC Jobs",
+      "category": "Central Jobs",
+      "state": "All India",
+      "url": "https://news.google.com/rss/search?q=SSC+OR+UPSC+recruitment+notification+2026&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "name": "Banking & Postal Jobs",
+      "category": "Bank",
+      "state": "All India",
+      "url": "https://news.google.com/rss/search?q=IBPS+OR+SBI+OR+India+Post+GDS+recruitment+2026&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "name": "Admit Cards & Results",
+      "category": "Results",
+      "state": "Karnataka",
+      "url": "https://news.google.com/rss/search?q=Karnataka+KPSC+OR+KEA+admit+card+OR+result+2026&hl=en-IN&gl=IN&ceid=IN:en"
+    }
+  ]
+}
