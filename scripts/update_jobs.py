@@ -11,6 +11,7 @@ from __future__ import annotations
 import datetime as dt
 import html
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -275,6 +276,37 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
 """
 
 
+def post_to_telegram(job: dict[str, Any], site_url: str) -> None:
+    """Optional free auto-post to a Telegram channel using GitHub Secrets."""
+    bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not bot_token or not chat_id or requests is None:
+        return
+
+    article_url = f"{site_url}/jobs/{job['slug']}.html"
+    message = (
+        f"🆕 <b>{html.escape(job['title'])}</b>\n\n"
+        f"🏢 {html.escape(job.get('organization', 'Govt Board'))}\n"
+        f"📂 {html.escape(job.get('category', 'Karnataka Jobs'))} | 📍 {html.escape(job.get('state', 'Karnataka'))}\n"
+        f"🎓 {html.escape(job.get('education', 'Check Notification'))}\n"
+        f"📅 Posted: {html.escape(job.get('posted_date', ''))}\n\n"
+        f"👉 <a href=\"{article_url}\">Read Full Details &amp; Apply</a>"
+    )
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{bot_token}/sendMessage",
+            json={
+                "chat_id": chat_id,
+                "text": message,
+                "parse_mode": "HTML",
+                "disable_web_page_preview": False,
+            },
+            timeout=15,
+        )
+    except Exception as exc:
+        print(f"[WARN] Telegram post failed for {job['slug']}: {exc}", file=sys.stderr)
+
+
 def rebuild_sitemap(jobs: list[dict[str, Any]], site_url: str) -> None:
     today = dt.date.today().isoformat()
     static_pages = [
@@ -373,6 +405,7 @@ def main() -> int:
                 existing_jobs.insert(0, job)
                 seen_slugs.add(slug)
                 seen_titles.add(title.lower())
+                post_to_telegram(job, site_url)
                 new_count += 1
     else:
         print("[INFO] feedparser/requests not installed; regenerating HTML pages & sitemap only.")

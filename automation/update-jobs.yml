@@ -27,6 +27,9 @@ jobs:
           pip install requests beautifulsoup4 feedparser
 
       - name: Fetch official job feeds & rebuild articles/sitemap
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scripts/update_jobs.py
 
       - name: Commit & push updated jobs if changed
