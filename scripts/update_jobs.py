@@ -184,7 +184,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
   <meta property="og:description" content="{summary_esc}" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="{canonical}" />
-  <link rel="stylesheet" href="../css/style.css?v=20261221" />
+  <link rel="stylesheet" href="../css/style.css?v=20261222" />
   <script type="application/ld+json">{ld_json}</script>
 </head>
 <body>
