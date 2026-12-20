@@ -3,15 +3,52 @@
     "id": "karnataka-education-department-teacher-recruitment-2026",
     "slug": "karnataka-education-department-teacher-recruitment-2026",
     "title": "Massive Karnataka Education Department Teacher Recruitment Drive 2026: Details for 15,000 Upcoming Vacancies",
-    "organization": "Karnataka Education Department",
+    "organization": "Department of School Education and Literacy, Karnataka",
     "category": "Teacher",
     "state": "Karnataka",
-    "education": "Degree / B.Ed / TET",
+    "education": "PUC / Degree + D.Ed / B.Ed / C.P.Ed / B.P.Ed / TET",
     "vacancies": "15,000 (Upcoming)",
+    "pay_scale": "Rs. 44,425 - Rs. 99,400 / month",
+    "age_limit": "21 - 40 Years (OBC +3 yrs, SC/ST/Cat-1 +5 yrs)",
+    "selection_process": "CBT + Document Verification (85% Exam, 13% Degree/TET, 2% B.Ed/D.Ed)",
     "posted_date": "2026-12-20",
-    "last_date": "Check Official Notice",
-    "summary": "The Karnataka Education Department is preparing a major teacher recruitment drive for 2026 covering 15,000 upcoming vacancies across government schools. Candidates with eligible degree, B.Ed, and Karnataka TET qualifications can track official notification updates and apply online once released.",
+    "last_date": "07 - 15 Sep 2026 (Tentative)",
+    "important_dates": [
+      [
+        "Notification Release",
+        "August 2026 (Upcoming)"
+      ],
+      [
+        "Online Application Start Date (Tentative)",
+        "18 Aug 2026"
+      ],
+      [
+        "Last Date to Apply Online (Tentative)",
+        "07 - 15 Sep 2026"
+      ],
+      [
+        "Exam Date",
+        "To be announced officially"
+      ]
+    ],
+    "application_fee": [
+      [
+        "General / OBC (Provisional)",
+        "Rs. 750 / Rs. 1,125"
+      ],
+      [
+        "SC / ST / PwD (Provisional)",
+        "Rs. 500 / Rs. 750"
+      ],
+      [
+        "Payment Mode",
+        "Online (Debit Card / Credit Card / Net Banking / UPI)"
+      ]
+    ],
+    "summary": "The Department of School Education and Literacy, Karnataka is preparing a major direct recruitment drive for 15,000 upcoming teacher vacancies (PSTR, GPSTR, HSTR, PT, and Computer Science Teachers) across Karnataka districts including Mysore (748), Belagavi (831), Vijayapura (352), Bidar (103), Vijayanagara (17), and Bagalkot (6) with Kalyana Karnataka / Article 371J focus.",
     "official_url": "https://schooleducation.karnataka.gov.in/",
+    "notification_pdf_url": "https://schooleducation.karnataka.gov.in/",
+    "apply_url": "https://schooleducation.karnataka.gov.in/",
     "is_new": true,
     "source": "Karnataka Jobs Hub"
   },
@@ -22,12 +59,57 @@
     "organization": "Karnataka Examinations Authority (KEA)",
     "category": "KPSC",
     "state": "Karnataka",
-    "education": "PG / Master's Degree",
-    "vacancies": "Eligibility Test",
+    "education": "Master's Degree / PG (37 Subjects)",
+    "vacancies": "Eligibility Test (Assistant Professor)",
+    "pay_scale": "As per UGC / University norms",
+    "age_limit": "No Upper Age Limit",
+    "selection_process": "Paper I + Paper II Written Examination",
     "posted_date": "2026-12-19",
-    "last_date": "Check Official Notice",
-    "summary": "Karnataka Examinations Authority (KEA) has announced updates regarding the Karnataka State Eligibility Test (KSET) 2026 for Assistant Professor eligibility across universities and colleges in Karnataka. Review eligibility criteria, exam pattern, and official portal details.",
+    "last_date": "05 Sep 2026",
+    "important_dates": [
+      [
+        "Official Notification Date",
+        "11 Aug 2026"
+      ],
+      [
+        "Online Application Start Date",
+        "10 Aug 2026"
+      ],
+      [
+        "Last Date to Apply Online",
+        "05 Sep 2026"
+      ],
+      [
+        "Last Date for Fee Payment",
+        "06 Sep 2026"
+      ],
+      [
+        "Admit Card / Hall Ticket Date",
+        "01 Oct 2026"
+      ],
+      [
+        "KSET 2026 Exam Date",
+        "11 Oct 2026"
+      ]
+    ],
+    "application_fee": [
+      [
+        "General / 2A / 2B / 3A / 3B / Other States",
+        "Rs. 750"
+      ],
+      [
+        "Cat-1 / SC / ST / PwD / Transgender",
+        "Rs. 500"
+      ],
+      [
+        "Payment Mode",
+        "Online Payment Portal (KEA)"
+      ]
+    ],
+    "summary": "Karnataka Examinations Authority (KEA) has released KSET-2026 details for Assistant Professor eligibility across universities and colleges in Karnataka covering 37 subjects. Review full event dates, application fee, eligibility, and official PDF/portal links below.",
     "official_url": "https://cetonline.karnataka.gov.in/kea/",
+    "notification_pdf_url": "https://cetonline.karnataka.gov.in/kea/",
+    "apply_url": "https://cetonline.karnataka.gov.in/kea/",
     "is_new": true,
     "source": "Karnataka Jobs Hub"
   },

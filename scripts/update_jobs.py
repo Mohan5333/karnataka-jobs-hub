@@ -126,9 +126,36 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
     posted_esc = html.escape(job.get("posted_date", ""))
     last_date_esc = html.escape(job.get("last_date", "Check Official Notice"))
     summary_esc = html.escape(job.get("summary", ""))
+    pay_esc = html.escape(job.get("pay_scale", "As per official notification"))
+    age_esc = html.escape(job.get("age_limit", "Check Official Notification"))
+    sel_esc = html.escape(job.get("selection_process", "As per official board rules"))
     link_esc = html.escape(job.get("official_url", "#"))
+    apply_esc = html.escape(job.get("apply_url", link_esc))
+    pdf_esc = html.escape(job.get("notification_pdf_url", link_esc))
     slug = job["slug"]
     canonical = f"{site_url}/jobs/{slug}.html"
+
+    dates_list = job.get("important_dates") or [
+        ["Notification Posted", posted_esc],
+        ["Last Date to Apply", last_date_esc],
+        ["Exam / Admit Card Date", "Check Official Notification"],
+    ]
+    dates_rows = "\n".join(
+        f"            <tr><td>{html.escape(str(ev))}</td><td><strong>{html.escape(str(dt_val))}</strong></td></tr>"
+        for ev, dt_val in dates_list
+    )
+
+    fees_list = job.get("application_fee") or [
+        ["General / OBC", "Check Official Notification PDF"],
+        ["SC / ST / Cat-1 / PwD", "Check Official Notification PDF"],
+        ["Payment Mode", "Online / As specified in notice"],
+    ]
+    fee_rows = "\n".join(
+        f"            <tr><td>{html.escape(str(cat_lbl))}</td><td>{html.escape(str(fee_val))}</td></tr>"
+        for cat_lbl, fee_val in fees_list
+    )
+
+    pdf_btn_label = "Download PDF" if pdf_esc.lower().endswith(".pdf") else "Notification / PDF Portal"
 
     ld_json = json.dumps(
         {
@@ -207,29 +234,82 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
             <tr><th>Job Location</th><td>{state_esc}</td></tr>
             <tr><th>Qualification Required</th><td>{edu_esc}</td></tr>
             <tr><th>Total Vacancies</th><td>{vac_esc}</td></tr>
+            <tr><th>Pay Scale / Salary</th><td>{pay_esc}</td></tr>
+            <tr><th>Age Limit</th><td>{age_esc}</td></tr>
+            <tr><th>Selection Process</th><td>{sel_esc}</td></tr>
             <tr><th>Posted Date</th><td>{posted_esc}</td></tr>
             <tr><th>Last Date to Apply</th><td><strong>{last_date_esc}</strong></td></tr>
           </tbody>
         </table>
       </div>
 
+      <h2>Important Dates / ಪ್ರಮುಖ ದಿನಾಂಕಗಳು</h2>
+      <div class="table-wrap">
+        <table class="structured-table">
+          <thead>
+            <tr><th>Events</th><th>Dates</th></tr>
+          </thead>
+          <tbody>
+{dates_rows}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Application Fee / ಅರ್ಜಿ ಶುಲ್ಕ</h2>
+      <div class="table-wrap">
+        <table class="structured-table">
+          <thead>
+            <tr><th>Category</th><th>Application Fee</th></tr>
+          </thead>
+          <tbody>
+{fee_rows}
+          </tbody>
+        </table>
+      </div>
+
       <h2>How to Apply / ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ವಿಧಾನ</h2>
       <ol class="steps-list">
-        <li>Click the official link below to open the source notification / recruitment portal.</li>
-        <li>Verify eligibility, age limit, educational qualification, and application fee in the official PDF.</li>
-        <li>Complete online registration, upload required documents, and submit before the last date.</li>
+        <li>Click <strong>Official Notification PDF</strong> below to check full eligibility, age limit, and syllabus details.</li>
+        <li>Click <strong>Apply Online</strong> to open the official recruitment portal.</li>
+        <li>Complete online registration, upload required documents, and pay the applicable fee before the last date.</li>
         <li>Save or print a copy of your submitted application form for future reference.</li>
       </ol>
 
       <div class="ad-slot" data-ad-slot="inArticleMid"></div>
 
-      <div class="cta-box">
-        <h3>Important Links / ಪ್ರಮುಖ ಲಿಂಕ್‌ಗಳು</h3>
-        <div class="cta-buttons">
-          <a class="btn btn-primary" href="{link_esc}" target="_blank" rel="noopener noreferrer nofollow">Official Notification / Source &rarr;</a>
-          <a class="btn btn-secondary" href="../index.html">&larr; Back to All Jobs</a>
-        </div>
+      <h2>Important Links / ಪ್ರಮುಖ ಲಿಂಕ್‌ಗಳು</h2>
+      <div class="table-wrap">
+        <table class="structured-table">
+          <thead>
+            <tr><th>Link Description</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Apply Online</strong></td>
+              <td><a class="link-pill link-pill-blue" href="{apply_esc}" target="_blank" rel="noopener noreferrer nofollow">Click Here &rarr;</a></td>
+            </tr>
+            <tr>
+              <td><strong>Official Notification PDF</strong></td>
+              <td><a class="link-pill link-pill-red" href="{pdf_esc}" target="_blank" rel="noopener noreferrer nofollow">{pdf_btn_label}</a></td>
+            </tr>
+            <tr>
+              <td><strong>Official Website</strong></td>
+              <td><a class="link-pill link-pill-green" href="{link_esc}" target="_blank" rel="noopener noreferrer nofollow">Visit Portal</a></td>
+            </tr>
+            <tr>
+              <td><strong>Share Job Alert</strong></td>
+              <td>
+                <a class="link-pill link-pill-green" href="https://api.whatsapp.com/send?text={html.escape(job['title'])}%20-%20{canonical}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a class="link-pill link-pill-blue" href="https://t.me/share/url?url={canonical}&amp;text={html.escape(job['title'])}" target="_blank" rel="noopener noreferrer">Telegram</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+
+      <p class="cta-buttons" style="margin-top:12px;">
+        <a class="btn btn-secondary" href="../index.html">&larr; Back to All Jobs</a>
+      </p>
 
       <p class="disclaimer-inline">
         <strong>Note:</strong> Karnataka Jobs Hub publishes independent summaries for informational purposes only. Always confirm dates, vacancies, and eligibility on the official recruitment board website before applying.
