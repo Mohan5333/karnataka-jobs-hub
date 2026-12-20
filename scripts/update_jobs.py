@@ -417,7 +417,7 @@ def rebuild_sitemap(jobs: list[dict[str, Any]], site_url: str) -> None:
 
 def main() -> int:
     sources = json.loads(SOURCES_JSON.read_text(encoding="utf-8"))
-    site_url = sources.get("site_url", "https://mohan5333.github.io/karnataka-jobs-hub").rstrip("/")
+    site_url = sources.get("site_url", "https://karnatakajobshub.pages.dev").rstrip("/")
     max_per_feed = int(sources.get("max_items_per_feed", 6))
     max_total = int(sources.get("max_total_jobs", 120))
 

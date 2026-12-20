@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mohan5333.github.io/karnataka-jobs-hub/sitemap.xml
+Sitemap: https://karnatakajobshub.pages.dev/sitemap.xml
