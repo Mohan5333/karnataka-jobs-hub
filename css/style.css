@@ -60,47 +60,52 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: #fff;
   text-decoration: none;
+  flex-shrink: 0;
 }
 .brand:hover { text-decoration: none; opacity: 0.96; }
 .brand-static {
-  font-size: 1.4rem;
+  font-size: 1.18rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #ffffff;
+  color: #f8fafc;
 }
 .studio-scroller {
   display: inline-block;
-  height: 1.45em;
+  height: 1.6em;
   overflow: hidden;
   vertical-align: middle;
-  font-size: 1.32rem;
+  font-size: 1.14rem;
   font-weight: 800;
-  line-height: 1.45em;
-  background: linear-gradient(135deg, #93c5fd 0%, #fb923c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  line-height: 1.6em;
 }
 .studio-track {
   display: flex;
   flex-direction: column;
-  animation: kjh-scroll-brand 5s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+  will-change: transform;
+  animation: kjh-scroll-brand 4.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 .studio-track span {
-  height: 1.45em;
-  line-height: 1.45em;
+  display: block;
+  height: 1.6em;
+  line-height: 1.6em;
   white-space: nowrap;
+  background: linear-gradient(90deg, #60a5fa 0%, #fcd34d 50%, #fb923c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #fb923c;
 }
 .kn-text {
   font-family: "Noto Sans Kannada", "Segoe UI", system-ui, sans-serif;
+  font-size: 0.94em;
 }
 @keyframes kjh-scroll-brand {
-  0%, 38% { transform: translateY(0); }
-  50%, 88% { transform: translateY(-50%); }
-  100% { transform: translateY(0); }
+  0%, 36% { transform: translateY(0%); }
+  50%, 86% { transform: translateY(-50%); }
+  100% { transform: translateY(0%); }
 }
 
 /* Ninja Mascot: slides across search bar with sword slash, then rests bottom-right on scroll */
