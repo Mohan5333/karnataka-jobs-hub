@@ -184,7 +184,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
   <meta property="og:description" content="{summary_esc}" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="{canonical}" />
-  <link rel="stylesheet" href="../css/style.css?v=20261223" />
+  <link rel="stylesheet" href="../css/style.css?v=20261224" />
   <script type="application/ld+json">{ld_json}</script>
 </head>
 <body>
@@ -196,6 +196,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
           <span class="studio-track">
             <span>Jobs Hub</span>
             <span class="kn-text">ಉದ್ಯೋಗ ಕೇಂದ್ರ</span>
+            <span aria-hidden="true">Jobs Hub</span>
           </span>
         </span>
       </a>
