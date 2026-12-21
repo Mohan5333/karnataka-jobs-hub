@@ -4,44 +4,81 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Contact Us | Karnataka Jobs Hub</title>
-  <meta name="description" content="Contact Karnataka Jobs Hub for feedback, correction requests, or copyright notices." />
-  <link rel="stylesheet" href="css/style.css" />
+  <meta name="description" content="Contact Karnataka Jobs Hub for feedback, suggestions, job correction requests, or inquiries." />
+  <link rel="canonical" href="https://karnatakajobshub.pages.dev/contact.html" />
+  <link rel="stylesheet" href="css/style.css?v=20261225" />
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-title">Karnataka Jobs Hub</span>
-        <span class="brand-sub">ಉದ್ಯೋಗ ಕೇಂದ್ರ Jobs Hub</span>
+      <a class="brand" href="index.html" aria-label="Karnataka Jobs Hub - ಉದ್ಯೋಗ ಕೇಂದ್ರ">
+        <span class="brand-static">Karnataka</span>
+        <span class="studio-scroller" aria-hidden="true">
+          <span class="studio-track">
+            <span>Jobs Hub</span>
+            <span class="kn-text">ಉದ್ಯೋಗ ಕೇಂದ್ರ</span>
+            <span aria-hidden="true">Jobs Hub</span>
+          </span>
+        </span>
       </a>
-      <nav class="main-nav">
+      <nav class="main-nav" aria-label="Main Navigation">
         <a href="index.html">Home</a>
+        <a href="category.html?cat=Karnataka+Jobs">Karnataka Jobs</a>
+        <a href="category.html?cat=KPSC">KPSC / KEA</a>
+        <a href="category.html?cat=Central+Jobs">Central Jobs</a>
         <a href="about.html">About</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="disclaimer.html">Disclaimer</a>
       </nav>
     </div>
   </header>
+
   <main class="container" style="margin:24px auto;">
     <article class="card article-card">
-      <h1>Contact Us</h1>
-      <p>Have a question, correction request, or suggestion for <strong>Karnataka Jobs Hub</strong>? We welcome feedback from job seekers and organizations.</p>
-      <ul>
-        <li><strong>Website:</strong> Karnataka Jobs Hub (ಉದ್ಯೋಗ ಕೇಂದ್ರ Jobs Hub)</li>
-        <li><strong>GitHub Issues / Updates:</strong> <a href="https://github.com/Mohan5333/karnataka-jobs-hub/issues" target="_blank" rel="noopener noreferrer">Submit an Issue on GitHub</a></li>
-        <li><strong>Response Time:</strong> We aim to review inquiries within 24&ndash;48 hours.</li>
-      </ul>
-      <p><em>Note: Please do not share personal passwords, bank details, or payment receipts. For recruitment queries, always contact the official board listed in the job notification.</em></p>
+      <div class="breadcrumb"><a href="index.html">Home</a> &raquo; <span>Contact Us</span></div>
+      <h1>Contact Us / ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ</h1>
+      <p>Have a suggestion, feedback, correction request, or question for <strong>Karnataka Jobs Hub (ಉದ್ಯೋಗ ಕೇಂದ್ರ)</strong>? Fill out the form below and send us your message.</p>
+
+      <!-- Delivers directly to your inbox via FormSubmit once you confirm the activation email sent to your address -->
+      <form id="contact-form" class="contact-form" action="https://formsubmit.co/mohanmohan98525@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="New Message from Karnataka Jobs Hub" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="_template" value="table" />
+
+        <div class="form-group">
+          <label for="cf-name">Full Name / ಹೆಸರು *</label>
+          <input id="cf-name" name="name" type="text" placeholder="Enter your full name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="cf-contact">Email or Phone Number / ಇಮೇಲ್ ಅಥವಾ ಫೋನ್ ನಂಬರ್ *</label>
+          <input id="cf-contact" name="contact" type="text" placeholder="Enter your email address or mobile number" required />
+        </div>
+
+        <div class="form-group">
+          <label for="cf-message">Suggestion / Comment / ಸಲಹೆ ಅಥವಾ ಕಮೆಂಟ್ *</label>
+          <textarea id="cf-message" name="message" rows="5" placeholder="Write your suggestion, feedback, or job update request..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="align-self:flex-start;border:0;cursor:pointer;">Submit Message &rarr;</button>
+        <div id="form-status" class="form-status" role="status"></div>
+      </form>
+
+      <p class="disclaimer-inline" style="margin-top:20px;">
+        <strong>Note:</strong> Please do not share passwords, OTPs, bank details, or payment receipts. For official recruitment queries, always contact the respective recruitment board directly.
+      </p>
     </article>
   </main>
+
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>&copy; 2026 Karnataka Jobs Hub.</p>
+      <p>&copy; 2026 Karnataka Jobs Hub (ಉದ್ಯೋಗ ಕೇಂದ್ರ). All Rights Reserved. Designed for Aspirants.</p>
       <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="about.html">About Us</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="disclaimer.html">Disclaimer</a>
+        <a href="contact.html">Contact Us</a>
       </div>
     </div>
   </footer>

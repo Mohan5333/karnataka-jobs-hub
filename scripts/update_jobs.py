@@ -20,6 +20,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 JOBS_DIR = ROOT / "jobs"
+IMAGES_DIR = ROOT / "images"
 JOBS_JSON = DATA_DIR / "jobs.json"
 SOURCES_JSON = DATA_DIR / "sources.json"
 SITEMAP_XML = ROOT / "sitemap.xml"
@@ -116,6 +117,65 @@ def clean_title(raw: str) -> str:
     return re.sub(r"\s+", " ", title)
 
 
+def generate_banner_svg(job: dict[str, Any]) -> str:
+    """Generates a clean, original, royalty-free SVG thumbnail banner per job."""
+    cat = job.get("category", "Karnataka Jobs")
+    org = job.get("organization", "Government Recruitment Board")
+    title = job.get("title", "Job Notification")
+    state = job.get("state", "Karnataka")
+    posted = job.get("posted_date", "")
+
+    palettes = {
+        "Teacher": ("#0f172a", "#1d4ed8", "#f59e0b"),
+        "KPSC": ("#0f172a", "#0369a1", "#fb923c"),
+        "Railway": ("#1e293b", "#0f766e", "#fcd34d"),
+        "Police": ("#0f172a", "#b91c1c", "#fbbf24"),
+        "Admit Card": ("#1e1b4b", "#c2410c", "#fde047"),
+        "Results": ("#1e1b4b", "#6d28d9", "#fb923c"),
+        "Bank": ("#0f172a", "#15803d", "#fcd34d"),
+        "Postal": ("#7f1d1d", "#dc2626", "#fde047"),
+    }
+    c1, c2, acc = palettes.get(cat, ("#0f172a", "#1d4ed8", "#fb923c"))
+
+    # Simple 2-line wrap for title
+    words = title.split()
+    line1, line2 = "", ""
+    for w in words:
+        if len(line1) + len(w) + 1 <= 46:
+            line1 = (line1 + " " + w).strip()
+        else:
+            line2 = (line2 + " " + w).strip()
+    if len(line2) > 48:
+        line2 = line2[:45].rstrip() + "..."
+
+    t1 = html.escape(line1)
+    t2 = html.escape(line2)
+    cat_e = html.escape(cat.upper())
+    org_e = html.escape(org[:55])
+    meta_e = html.escape(f"{state}  •  Posted: {posted}")
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{c1}"/>
+      <stop offset="100%" stop-color="{c2}"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="420" fill="url(#bg)"/>
+  <circle cx="1080" cy="70" r="140" fill="{acc}" opacity="0.14"/>
+  <circle cx="1140" cy="360" r="190" fill="#ffffff" opacity="0.06"/>
+  <rect x="64" y="54" width="190" height="42" rx="21" fill="{acc}"/>
+  <text x="159" y="82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#0f172a">{cat_e}</text>
+  <text x="64" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="800" fill="#ffffff">{t1}</text>
+  <text x="64" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="800" fill="#e2e8f0">{t2}</text>
+  <text x="64" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="600" fill="#fcd34d">{org_e}</text>
+  <line x1="64" y1="316" x2="1136" y2="316" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+  <text x="64" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Karnataka Jobs Hub  |  ಉದ್ಯೋಗ ಕೇಂದ್ರ</text>
+  <text x="1136" y="362" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#cbd5e1">{meta_e}</text>
+</svg>
+"""
+
+
 def build_article_html(job: dict[str, Any], site_url: str) -> str:
     title_esc = html.escape(job["title"])
     org_esc = html.escape(job.get("organization", "Government Recruitment Board"))
@@ -184,7 +244,8 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
   <meta property="og:description" content="{summary_esc}" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="{canonical}" />
-  <link rel="stylesheet" href="../css/style.css?v=20261224" />
+  <meta property="og:image" content="{site_url}/images/{slug}.svg" />
+  <link rel="stylesheet" href="../css/style.css?v=20261225" />
   <script type="application/ld+json">{ld_json}</script>
 </head>
 <body>
@@ -227,6 +288,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
       </div>
 
       <h1>{title_esc}</h1>
+      <img class="article-banner" src="../images/{slug}.svg" alt="{title_esc}" loading="lazy" />
       <p class="article-lead">{summary_esc}</p>
 
       <div class="ad-slot" data-ad-slot="inArticleTop"></div>
@@ -501,9 +563,13 @@ def main() -> int:
     existing_jobs = existing_jobs[:max_total]
 
     JOBS_DIR.mkdir(parents=True, exist_ok=True)
+    IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     JOBS_JSON.write_text(json.dumps(existing_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     for job in existing_jobs:
+        (IMAGES_DIR / f"{job['slug']}.svg").write_text(
+            generate_banner_svg(job), encoding="utf-8"
+        )
         (JOBS_DIR / f"{job['slug']}.html").write_text(
             build_article_html(job, site_url), encoding="utf-8"
         )

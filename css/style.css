@@ -74,6 +74,7 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 }
 .studio-scroller {
   display: inline-block;
+  width: 9.2em;
   height: 1.55em;
   overflow: hidden;
   vertical-align: middle;
@@ -90,15 +91,76 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 .studio-track span {
   display: flex;
   align-items: center;
+  width: 100%;
   height: 1.55em;
   line-height: 1.55em;
   white-space: nowrap;
-  color: #fbbf24;
+  background: linear-gradient(90deg, #60a5fa 0%, #fbbf24 50%, #fb923c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #fb923c;
 }
 .kn-text {
   font-family: "Noto Sans Kannada", "Segoe UI", system-ui, sans-serif;
   font-size: 0.78em;
-  color: #fb923c !important;
+}
+.article-banner {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid #d8e0e8;
+  margin: 10px 0 14px;
+  display: block;
+}
+
+/* Contact Form */
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 640px;
+  margin-top: 14px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.form-group label {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--primary-dark);
+}
+.form-group input,
+.form-group textarea {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(11, 79, 140, 0.12);
+}
+.form-status {
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: none;
+}
+.form-status.success {
+  display: block;
+  background: #dcfce7;
+  color: #14532d;
+  border: 1px solid #86efac;
 }
 /* Seamless upward-only loop: 1st -> 2nd -> duplicate 1st (reset at 0%) */
 @keyframes kjh-scroll-up {
