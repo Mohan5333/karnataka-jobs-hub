@@ -424,15 +424,71 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
 """
 
 
-def post_to_telegram(job: dict[str, Any], site_url: str) -> None:
-    """Optional free auto-post to a Telegram channel using GitHub Secrets."""
+def generate_banner_png(job: dict[str, Any], out_path: Path) -> bool:
+    """Generates a Telegram/WhatsApp-ready 1200x630 PNG thumbnail using Pillow if available."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont  # type: ignore
+    except ImportError:
+        return False
+
+    cat = job.get("category", "Karnataka Jobs")
+    org = job.get("organization", "Government Recruitment Board")
+    title = job.get("title", "Job Notification")
+    state = job.get("state", "Karnataka")
+    posted = job.get("posted_date", "")
+
+    img = Image.new("RGB", (1200, 630), color=(15, 23, 42))
+    draw = ImageDraw.Draw(img)
+
+    # Top accent bar + subtle gradient band
+    draw.rectangle([(0, 0), (1200, 14)], fill=(234, 88, 12))
+    draw.rectangle([(0, 520), (1200, 630)], fill=(11, 79, 140))
+
+    try:
+        font_badge = ImageFont.truetype("DejaVuSans-Bold.ttf", 28)
+        font_title = ImageFont.truetype("DejaVuSans-Bold.ttf", 44)
+        font_sub = ImageFont.truetype("DejaVuSans.ttf", 30)
+        font_foot = ImageFont.truetype("DejaVuSans-Bold.ttf", 28)
+    except Exception:
+        font_badge = font_title = font_sub = font_foot = ImageFont.load_default()
+
+    # Category pill
+    draw.rounded_rectangle([(60, 56), (340, 112)], radius=24, fill=(251, 146, 60))
+    draw.text((88, 69), cat.upper()[:16], font=font_badge, fill=(15, 23, 42))
+
+    # Wrapped title (max 3 lines)
+    words = title.split()
+    lines, cur = [], ""
+    for w in words:
+        if len(cur) + len(w) + 1 <= 36:
+            cur = (cur + " " + w).strip()
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    y = 158
+    for line in lines[:3]:
+        draw.text((60, y), line, font=font_title, fill=(255, 255, 255))
+        y += 62
+
+    draw.text((60, 415), org[:52], font=font_sub, fill=(252, 211, 77))
+    draw.text((60, 558), "Karnataka Jobs Hub", font=font_foot, fill=(255, 255, 255))
+    draw.text((1140, 558), f"{state} | {posted}", font=font_sub, fill=(226, 232, 240), anchor="ra")
+
+    img.save(out_path, format="PNG", optimize=True)
+    return True
+
+
+def post_to_telegram(job: dict[str, Any], site_url: str, png_path: Path | None = None) -> None:
+    """Optional free auto-post to a Telegram channel WITH image using GitHub Secrets."""
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if not bot_token or not chat_id or requests is None:
         return
 
     article_url = f"{site_url}/jobs/{job['slug']}.html"
-    message = (
+    caption = (
         f"🆕 <b>{html.escape(job['title'])}</b>\n\n"
         f"🏢 {html.escape(job.get('organization', 'Govt Board'))}\n"
         f"📂 {html.escape(job.get('category', 'Karnataka Jobs'))} | 📍 {html.escape(job.get('state', 'Karnataka'))}\n"
@@ -441,16 +497,25 @@ def post_to_telegram(job: dict[str, Any], site_url: str) -> None:
         f"👉 <a href=\"{article_url}\">Read Full Details &amp; Apply</a>"
     )
     try:
-        requests.post(
-            f"https://api.telegram.org/bot{bot_token}/sendMessage",
-            json={
-                "chat_id": chat_id,
-                "text": message,
-                "parse_mode": "HTML",
-                "disable_web_page_preview": False,
-            },
-            timeout=15,
-        )
+        if png_path and png_path.exists():
+            with png_path.open("rb") as f:
+                requests.post(
+                    f"https://api.telegram.org/bot{bot_token}/sendPhoto",
+                    data={"chat_id": chat_id, "caption": caption, "parse_mode": "HTML"},
+                    files={"photo": (png_path.name, f, "image/png")},
+                    timeout=20,
+                )
+        else:
+            requests.post(
+                f"https://api.telegram.org/bot{bot_token}/sendMessage",
+                json={
+                    "chat_id": chat_id,
+                    "text": caption,
+                    "parse_mode": "HTML",
+                    "disable_web_page_preview": False,
+                },
+                timeout=15,
+            )
     except Exception as exc:
         print(f"[WARN] Telegram post failed for {job['slug']}: {exc}", file=sys.stderr)
 
@@ -550,10 +615,13 @@ def main() -> int:
                     "is_new": True,
                     "source": feed.get("name", "Official Feed"),
                 }
+                IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+                png_file = IMAGES_DIR / f"{slug}.png"
+                has_png = generate_banner_png(job, png_file)
                 existing_jobs.insert(0, job)
                 seen_slugs.add(slug)
                 seen_titles.add(title.lower())
-                post_to_telegram(job, site_url)
+                post_to_telegram(job, site_url, png_file if has_png else None)
                 new_count += 1
     else:
         print("[INFO] feedparser/requests not installed; regenerating HTML pages & sitemap only.")

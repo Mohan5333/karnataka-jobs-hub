@@ -24,7 +24,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install --upgrade pip
-          pip install requests beautifulsoup4 feedparser
+          pip install requests beautifulsoup4 feedparser pillow
 
       - name: Fetch official job feeds & rebuild articles/sitemap
         env:

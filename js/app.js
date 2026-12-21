@@ -59,9 +59,14 @@
       tbody.innerHTML = list.slice(0, 20).map((j) => `
         <tr>
           <td>
-            <a class="job-link" href="${jobHref(j)}">${esc(j.title)}</a>
-            ${j.is_new ? '<span class="badge-new">New</span>' : ''}
-            <div style="font-size:0.78rem;color:#526071;">${esc(j.organization)}</div>
+            <div class="job-row-flex">
+              <a href="${jobHref(j)}"><img class="job-thumb" src="images/${encodeURIComponent(j.slug)}.svg" alt="" loading="lazy" /></a>
+              <div>
+                <a class="job-link" href="${jobHref(j)}">${esc(j.title)}</a>
+                ${j.is_new ? '<span class="badge-new">New</span>' : ''}
+                <div style="font-size:0.78rem;color:#526071;">${esc(j.organization)}</div>
+              </div>
+            </div>
           </td>
           <td>${esc(j.category)}</td>
           <td>${esc(j.education)}</td>
