@@ -74,7 +74,7 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 }
 .studio-scroller {
   display: inline-block;
-  width: 9.2em;
+  width: 5.8em;
   height: 1.55em;
   overflow: hidden;
   vertical-align: middle;
@@ -95,6 +95,7 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
   height: 1.55em;
   line-height: 1.55em;
   white-space: nowrap;
+  letter-spacing: 0.03em;
   background: linear-gradient(90deg, #60a5fa 0%, #fbbf24 50%, #fb923c 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -103,7 +104,8 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 }
 .kn-text {
   font-family: "Noto Sans Kannada", "Segoe UI", system-ui, sans-serif;
-  font-size: 0.78em;
+  font-size: 0.62em;
+  letter-spacing: -0.02em;
 }
 .article-banner {
   width: 100%;
