@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="420" fill="url(#bg)"/>
+  <circle cx="1080" cy="70" r="140" fill="#fcd34d" opacity="0.14"/>
+  <circle cx="1140" cy="360" r="190" fill="#ffffff" opacity="0.06"/>
+  <rect x="64" y="54" width="190" height="42" rx="21" fill="#fcd34d"/>
+  <text x="159" y="82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#0f172a">KARNATAKA JOBS</text>
+  <text x="64" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="800" fill="#ffffff">Karnataka Forest Department Recruits 355 Beat</text>
+  <text x="64" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="800" fill="#e2e8f0">Forester Posts in 2026</text>
+  <text x="64" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="600" fill="#fcd34d">Karnataka Forest Department</text>
+  <line x1="64" y1="316" x2="1136" y2="316" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+  <text x="64" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Karnataka Jobs Hub  |  ಉದ್ಯೋಗ ಕೇಂದ್ರ</text>
+  <text x="1136" y="362" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#cbd5e1">Karnataka  •  Posted: 2026-11-19</text>
+</svg>
