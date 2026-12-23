@@ -36,12 +36,29 @@
       return;
     }
 
+    const isUpcoming = (j) => {
+      if (j.is_upcoming === true) return true;
+      if (String(j.category || '').toLowerCase() === 'upcoming jobs') return true;
+      const hay = `${j.title || ''} ${j.vacancies || ''} ${j.last_date || ''} ${j.summary || ''}`.toLowerCase();
+      return /(upcoming|expected soon|notification soon|tentative|shortly)/.test(hay);
+    };
+
     const filtered = jobs.filter((j) => {
       if (cat && cat.toLowerCase() !== 'all') {
         const cLow = cat.toLowerCase();
-        if (cLow === 'karnataka jobs') {
-          if (j.state !== 'Karnataka' && !['KPSC', 'Teacher', 'Police'].includes(j.category)) return false;
-        } else if (!String(j.category || '').toLowerCase().includes(cLow)) {
+        const catStr = String(j.category || '').toLowerCase();
+        const hay = `${j.title || ''} ${j.organization || ''} ${j.category || ''} ${j.source || ''}`.toLowerCase();
+        if (cLow === 'upcoming jobs' || cLow === 'upcoming') {
+          if (!isUpcoming(j)) return false;
+        } else if (cLow === 'karnataka jobs') {
+          if (j.state !== 'Karnataka' && !['KPSC', 'KEA', 'Teacher', 'Police', 'Upcoming Jobs'].includes(j.category)) return false;
+        } else if (cLow === 'kea') {
+          if (!(catStr === 'kea' || /\b(kea|kset|pgcet|kcet|karnataka examinations authority)\b/.test(hay))) return false;
+        } else if (cLow === 'kpsc') {
+          if (!(catStr === 'kpsc' || /\b(kpsc|karnataka public service commission)\b/.test(hay))) return false;
+        } else if (cLow === 'central board' || cLow === 'central jobs') {
+          if (!(catStr === 'central jobs' || catStr === 'central board' || j.state === 'All India' || /\b(ssc|upsc|drdo|isro|central)\b/.test(hay))) return false;
+        } else if (!catStr.includes(cLow)) {
           return false;
         }
       }
@@ -71,6 +88,7 @@
             <div>
               <a class="job-link" href="jobs/${encodeURIComponent(j.slug)}.html">${esc(j.title)}</a>
               ${j.is_new ? '<span class="badge-new">New</span>' : ''}
+              ${isUpcoming(j) ? '<span class="badge badge-upcoming">Upcoming</span>' : ''}
               <div style="font-size:0.78rem;color:#526071;">${esc(j.organization)}</div>
             </div>
           </div>

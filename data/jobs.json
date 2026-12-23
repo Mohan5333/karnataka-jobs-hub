@@ -50,6 +50,7 @@
     "notification_pdf_url": "https://schooleducation.karnataka.gov.in/",
     "apply_url": "https://schooleducation.karnataka.gov.in/",
     "is_new": true,
+    "is_upcoming": true,
     "source": "Karnataka Jobs Hub"
   },
   {
@@ -57,7 +58,7 @@
     "slug": "kset-2026-kea-assistant-professor-eligibility-notification",
     "title": "Karnataka State Eligibility Test (KSET) 2026: Official KEA Notification for Assistant Professor Eligibility",
     "organization": "Karnataka Examinations Authority (KEA)",
-    "category": "KPSC",
+    "category": "KEA",
     "state": "Karnataka",
     "education": "Master's Degree / PG (37 Subjects)",
     "vacancies": "Eligibility Test (Assistant Professor)",
@@ -111,6 +112,7 @@
     "notification_pdf_url": "https://cetonline.karnataka.gov.in/kea/",
     "apply_url": "https://cetonline.karnataka.gov.in/kea/",
     "is_new": true,
+    "is_upcoming": false,
     "source": "Karnataka Jobs Hub"
   },
   {
@@ -127,6 +129,7 @@
     "summary": "Stay updated with the latest KPSC Group A, B, and C recruitment notifications, departmental exams, and syllabus announcements directly from the Karnataka Public Service Commission official portal.",
     "official_url": "https://kpsc.kar.nic.in/",
     "is_new": true,
+    "is_upcoming": false,
     "source": "Karnataka Jobs Hub"
   },
   {
@@ -143,7 +146,8 @@
     "summary": "Track upcoming Railway Recruitment Board (RRB Bengaluru) notifications for NTPC, ALP, Technician, and Group D posts. Candidates should review official CEN PDFs for zone-wise vacancies and dates.",
     "official_url": "https://www.rrbbnc.gov.in/",
     "is_new": false,
-    "source": "Karnataka Jobs Hub"
+    "source": "Karnataka Jobs Hub",
+    "is_upcoming": true
   },
   {
     "id": "karnataka-state-police-ksp-recruitment-2026",
@@ -159,7 +163,8 @@
     "summary": "Official recruitment portal updates for Karnataka State Police (KSP) Sub-Inspector (PSI) and Police Constable (Civil/CAR/DAR) posts. Check physical standards, written exam pattern, and dates.",
     "official_url": "https://recruitment.ksp.gov.in/",
     "is_new": false,
-    "source": "Karnataka Jobs Hub"
+    "source": "Karnataka Jobs Hub",
+    "is_upcoming": false
   },
   {
     "id": "kea-kpsc-admit-card-hall-ticket-portal-2026",
@@ -175,6 +180,7 @@
     "summary": "Download latest KEA and KPSC admission tickets / hall tickets for upcoming Karnataka state recruitment examinations using your registration number and date of birth on the official portals.",
     "official_url": "https://cetonline.karnataka.gov.in/kea/",
     "is_new": true,
+    "is_upcoming": false,
     "source": "Karnataka Jobs Hub"
   },
   {
@@ -191,6 +197,7 @@
     "summary": "Check the latest provisional selection lists, merit lists, cut-off marks, and final results published by Karnataka recruitment boards including KPSC and KEA.",
     "official_url": "https://kpsc.kar.nic.in/",
     "is_new": true,
+    "is_upcoming": false,
     "source": "Karnataka Jobs Hub"
   }
 ]

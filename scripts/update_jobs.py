@@ -43,6 +43,14 @@ def slugify(text: str, max_len: int = 70) -> str:
     return (text[:max_len].rstrip("-")) or "job-notification"
 
 
+def infer_is_upcoming(title: str, summary: str = "", vacancies: str = "", last_date: str = "") -> bool:
+    hay = f"{title} {summary} {vacancies} {last_date}".lower()
+    return any(
+        k in hay
+        for k in ("upcoming", "expected soon", "notification soon", "tentative", "shortly", "to be released", "soon")
+    )
+
+
 def infer_category(title: str, default_cat: str) -> str:
     t = title.lower()
     if any(k in t for k in ("admit card", "hall ticket", "call letter")):
@@ -53,18 +61,24 @@ def infer_category(title: str, default_cat: str) -> str:
         return "Answer Key"
     if "syllabus" in t or "exam pattern" in t:
         return "Syllabus"
-    if any(k in t for k in ("railway", "rrb", "rrc", "swr")):
+    if any(k in t for k in ("railway", "rrb", "rrc", "swr", "south western railway")):
         return "Railway"
     if any(k in t for k in ("postal", "gds", "india post")):
         return "Postal"
     if any(k in t for k in ("bank", "ibps", "sbi", "rbi")):
         return "Bank"
-    if any(k in t for k in ("police", "ksp", "si ", "constable")):
+    if any(k in t for k in ("police", "ksp", "psi", "constable")):
         return "Police"
-    if any(k in t for k in ("teacher", "kset", "tet", "ctet", "lecturer", "professor")):
+    if any(k in t for k in ("teacher", "kset", "tet", "ctet", "lecturer", "professor", "gpstr", "hstr", "pstr")):
         return "Teacher"
-    if any(k in t for k in ("kpsc", "kas", "fda", "sda", "kea")):
+    if any(k in t for k in ("kea", "kset", "pgcet", "kcet")):
+        return "KEA"
+    if any(k in t for k in ("kpsc", "kas", "fda", "sda")):
         return "KPSC"
+    if any(k in t for k in ("upcoming", "expected", "shortly")):
+        return "Upcoming Jobs"
+    if any(k in t for k in ("health", "nhm", "dhfws", "forest", "rdpr", "pdo", "anganwadi", "wcd", "kptcl", "bescom", "hescom", "ksrtc", "bmtc", "nwkrtc", "kkrtc", "bbmp", "pwd", "high court", "district court", "village accountant", "dc office", "deputy commissioner", "tahsildar", "zilla panchayat", "dcc bank", "kmf", "bmrcl", "bda", "bwssb", "kpcl", "kiadb", "university", "municipality", "corporation")):
+        return "Karnataka Jobs"
     return default_cat
 
 
@@ -73,16 +87,54 @@ def infer_org(title: str) -> str:
     mapping = [
         ("KPSC", "Karnataka Public Service Commission (KPSC)"),
         ("KEA", "Karnataka Examinations Authority (KEA)"),
+        ("KSET", "Karnataka Examinations Authority (KEA)"),
         ("KSP", "Karnataka State Police (KSP)"),
+        ("KPTCL", "Karnataka Power Transmission Corporation (KPTCL)"),
+        ("BESCOM", "Bangalore Electricity Supply Company (BESCOM)"),
+        ("HESCOM", "Hubli Electricity Supply Company (HESCOM)"),
+        ("GESCOM", "Gulbarga Electricity Supply Company (GESCOM)"),
+        ("MESCOM", "Mangalore Electricity Supply Company (MESCOM)"),
+        ("KSRTC", "Karnataka State Road Transport Corporation (KSRTC)"),
+        ("BMTC", "Bengaluru Metropolitan Transport Corporation (BMTC)"),
+        ("NWKRTC", "North Western Karnataka Road Transport (NWKRTC)"),
+        ("KKRTC", "Kalyana Karnataka Road Transport (KKRTC)"),
+        ("HIGH COURT", "High Court of Karnataka"),
+        ("DISTRICT COURT", "Karnataka District Judiciary"),
+        ("DC OFFICE", "District Deputy Commissioner (DC) Office, Karnataka"),
+        ("DEPUTY COMMISSIONER", "District Deputy Commissioner (DC) Office, Karnataka"),
+        ("TAHSILDAR", "Taluk / Tahsildar Office, Karnataka"),
+        ("ZILLA PANCHAYAT", "Karnataka Zilla Panchayat"),
+        ("DCC BANK", "Karnataka District Central Cooperative (DCC) Bank"),
+        ("KMF", "Karnataka Milk Federation (KMF)"),
+        ("BMRCL", "Bengaluru Metro Rail Corporation (BMRCL)"),
+        ("BDA", "Bangalore Development Authority (BDA)"),
+        ("BWSSB", "Bangalore Water Supply & Sewerage Board (BWSSB)"),
+        ("KPCL", "Karnataka Power Corporation Limited (KPCL)"),
+        ("KIADB", "Karnataka Industrial Areas Development Board (KIADB)"),
+        ("BBMP", "Bruhat Bengaluru Mahanagara Palike (BBMP)"),
+        ("NHM", "National Health Mission (NHM) Karnataka"),
+        ("DHFWS", "Health & Family Welfare Services, Karnataka"),
+        ("HEALTH", "Karnataka Health & Family Welfare Department"),
+        ("FOREST", "Karnataka Forest Department"),
+        ("RDPR", "Karnataka RDPR / Panchayat Raj Department"),
+        ("PDO", "Karnataka RDPR / Panchayat Raj Department"),
+        ("ANGANWADI", "Women & Child Development (WCD) Karnataka"),
+        ("WCD", "Women & Child Development (WCD) Karnataka"),
+        ("REVENUE", "Karnataka Revenue Department"),
+        ("VILLAGE ACCOUNTANT", "Karnataka Revenue Department"),
+        ("PWD", "Public Works Department (PWD), Karnataka"),
         ("RRB", "Railway Recruitment Board (RRB)"),
         ("RRC", "Railway Recruitment Cell (RRC)"),
+        ("SOUTH WESTERN RAILWAY", "South Western Railway (SWR)"),
         ("SSC", "Staff Selection Commission (SSC)"),
         ("UPSC", "Union Public Service Commission (UPSC)"),
+        ("DRDO", "Defence Research & Development Org (DRDO)"),
+        ("ISRO", "Indian Space Research Organisation (ISRO)"),
         ("IBPS", "Institute of Banking Personnel Selection (IBPS)"),
         ("SBI", "State Bank of India (SBI)"),
+        ("RBI", "Reserve Bank of India (RBI)"),
         ("POST", "India Post"),
         ("GDS", "India Post (GDS)"),
-        ("KSET", "Karnataka Examinations Authority (KEA)"),
         ("EDUCATION", "Karnataka Education Department"),
     ]
     for key, val in mapping:
@@ -126,8 +178,11 @@ def generate_banner_svg(job: dict[str, Any]) -> str:
     posted = job.get("posted_date", "")
 
     palettes = {
+        "Upcoming Jobs": ("#0c4a6e", "#0284c7", "#facc15"),
         "Teacher": ("#0f172a", "#1d4ed8", "#f59e0b"),
+        "KEA": ("#1e3a8a", "#0284c7", "#fbbf24"),
         "KPSC": ("#0f172a", "#0369a1", "#fb923c"),
+        "Karnataka Jobs": ("#0f172a", "#047857", "#fcd34d"),
         "Railway": ("#1e293b", "#0f766e", "#fcd34d"),
         "Police": ("#0f172a", "#b91c1c", "#fbbf24"),
         "Admit Card": ("#1e1b4b", "#c2410c", "#fde047"),
@@ -194,6 +249,8 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
     pdf_esc = html.escape(job.get("notification_pdf_url", link_esc))
     slug = job["slug"]
     canonical = f"{site_url}/jobs/{slug}.html"
+    og_img_ext = "png" if (IMAGES_DIR / f"{slug}.png").exists() else "svg"
+    upcoming_badge = '<span class="badge badge-upcoming">Upcoming</span>' if job.get("is_upcoming") else ""
 
     dates_list = job.get("important_dates") or [
         ["Notification Posted", posted_esc],
@@ -244,8 +301,8 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
   <meta property="og:description" content="{summary_esc}" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="{canonical}" />
-  <meta property="og:image" content="{site_url}/images/{slug}.svg" />
-  <link rel="stylesheet" href="../css/style.css?v=20261226" />
+  <meta property="og:image" content="{site_url}/images/{slug}.{og_img_ext}" />
+  <link rel="stylesheet" href="../css/style.css?v=20261228" />
   <script type="application/ld+json">{ld_json}</script>
 </head>
 <body>
@@ -263,12 +320,15 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
       </a>
       <nav class="main-nav" aria-label="Main Navigation">
         <a href="../index.html">Home</a>
+        <a href="../category.html?cat=All">All Jobs</a>
         <a href="../category.html?cat=Karnataka+Jobs">Karnataka Jobs</a>
-        <a href="../category.html?cat=KPSC">KPSC / KEA</a>
-        <a href="../category.html?cat=Central+Jobs">Central Jobs</a>
-        <a href="../category.html?cat=Railway">Railway</a>
+        <a href="../category.html?cat=KEA">KEA</a>
+        <a href="../category.html?cat=KPSC">KPSC</a>
+        <a href="../category.html?cat=Central+Board">Central Board</a>
+        <a href="../category.html?cat=Railway">Railway Jobs</a>
         <a href="../category.html?cat=Admit+Card">Admit Card</a>
         <a href="../category.html?cat=Results">Results</a>
+        <a href="../category.html?cat=Upcoming+Jobs">Upcoming Jobs</a>
       </nav>
     </div>
   </header>
@@ -283,6 +343,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
 
       <div class="article-badges">
         <span class="badge badge-primary">{cat_esc}</span>
+        {upcoming_badge}
         <span class="badge badge-state">{state_esc}</span>
         <span class="badge badge-date">Posted: {posted_esc}</span>
       </div>
@@ -389,9 +450,11 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
       <div class="card sidebar-card">
         <h3>Job Categories</h3>
         <ul class="sidebar-links">
+          <li><a href="../category.html?cat=Upcoming+Jobs">Upcoming Jobs / ಮುಂಬರುವ ಉದ್ಯೋಗಗಳು</a></li>
           <li><a href="../category.html?cat=Karnataka+Jobs">Karnataka State Govt Jobs</a></li>
-          <li><a href="../category.html?cat=KPSC">KPSC &amp; KEA Notifications</a></li>
-          <li><a href="../category.html?cat=Central+Jobs">Central Govt Jobs (SSC / UPSC)</a></li>
+          <li><a href="../category.html?cat=KEA">KEA Notifications</a></li>
+          <li><a href="../category.html?cat=KPSC">KPSC Notifications</a></li>
+          <li><a href="../category.html?cat=Central+Board">Central Board Jobs (SSC / UPSC)</a></li>
           <li><a href="../category.html?cat=Railway">Railway Jobs (RRB / RRC)</a></li>
           <li><a href="../category.html?cat=Bank">Banking Jobs (IBPS / SBI)</a></li>
           <li><a href="../category.html?cat=Postal">India Post / GDS Jobs</a></li>
@@ -563,7 +626,7 @@ def main() -> int:
     new_count = 0
 
     if feedparser is not None and requests is not None:
-        headers = {"User-Agent": "KarnatakaJobsHubBot/1.0 (+https://mohan5333.github.io/karnataka-jobs-hub/)"}
+        headers = {"User-Agent": "KarnatakaJobsHubBot/1.0 (+https://karnatakajobshub.pages.dev/)"}
         for feed in sources.get("feeds", []):
             url = feed["url"]
             try:
@@ -613,6 +676,7 @@ def main() -> int:
                     "summary": summary,
                     "official_url": link,
                     "is_new": True,
+                    "is_upcoming": infer_is_upcoming(title, summary) or cat == "Upcoming Jobs",
                     "source": feed.get("name", "Official Feed"),
                 }
                 IMAGES_DIR.mkdir(parents=True, exist_ok=True)
@@ -632,15 +696,25 @@ def main() -> int:
 
     JOBS_DIR.mkdir(parents=True, exist_ok=True)
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
-    JOBS_JSON.write_text(json.dumps(existing_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
     for job in existing_jobs:
+        if "is_upcoming" not in job:
+            job["is_upcoming"] = infer_is_upcoming(
+                job.get("title", ""),
+                job.get("summary", ""),
+                str(job.get("vacancies", "")),
+                str(job.get("last_date", "")),
+            ) or job.get("category") == "Upcoming Jobs"
+        png_file = IMAGES_DIR / f"{job['slug']}.png"
+        if not png_file.exists():
+            generate_banner_png(job, png_file)
         (IMAGES_DIR / f"{job['slug']}.svg").write_text(
             generate_banner_svg(job), encoding="utf-8"
         )
         (JOBS_DIR / f"{job['slug']}.html").write_text(
             build_article_html(job, site_url), encoding="utf-8"
         )
+
+    JOBS_JSON.write_text(json.dumps(existing_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     rebuild_sitemap(existing_jobs, site_url)
     print(f"[OK] Added {new_count} new jobs. Total jobs: {len(existing_jobs)}. Rebuilt HTML pages & sitemap.xml.")

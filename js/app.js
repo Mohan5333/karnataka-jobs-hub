@@ -24,15 +24,25 @@
     // Live stats counts
     const totalEl = document.getElementById('stat-total');
     const kaEl = document.getElementById('stat-ka');
+    const upcomingEl = document.getElementById('stat-upcoming');
     const admitEl = document.getElementById('stat-admit');
     const resultEl = document.getElementById('stat-results');
 
-    const kaJobs = jobs.filter((j) => j.state === 'Karnataka' || j.category === 'KPSC' || j.category === 'Karnataka Jobs');
+    const isUpcoming = (j) => {
+      if (j.is_upcoming === true) return true;
+      if (String(j.category || '').toLowerCase() === 'upcoming jobs') return true;
+      const hay = `${j.title || ''} ${j.vacancies || ''} ${j.last_date || ''} ${j.summary || ''}`.toLowerCase();
+      return /(upcoming|expected soon|notification soon|tentative|shortly)/.test(hay);
+    };
+
+    const kaJobs = jobs.filter((j) => j.state === 'Karnataka' || ['KPSC', 'KEA', 'Karnataka Jobs', 'Teacher', 'Police'].includes(j.category));
+    const upcomingJobs = jobs.filter(isUpcoming);
     const admitJobs = jobs.filter((j) => j.category === 'Admit Card');
     const resultJobs = jobs.filter((j) => j.category === 'Results');
 
     if (totalEl) totalEl.textContent = jobs.length;
     if (kaEl) kaEl.textContent = kaJobs.length;
+    if (upcomingEl) upcomingEl.textContent = upcomingJobs.length;
     if (admitEl) admitEl.textContent = admitJobs.length;
     if (resultEl) resultEl.textContent = resultJobs.length;
 
@@ -64,6 +74,7 @@
               <div>
                 <a class="job-link" href="${jobHref(j)}">${esc(j.title)}</a>
                 ${j.is_new ? '<span class="badge-new">New</span>' : ''}
+                ${isUpcoming(j) ? '<span class="badge badge-upcoming">Upcoming</span>' : ''}
                 <div style="font-size:0.78rem;color:#526071;">${esc(j.organization)}</div>
               </div>
             </div>
@@ -96,6 +107,7 @@
       `).join('');
     };
 
+    renderCompact('upcoming-jobs-list', upcomingJobs, 'Check back soon for Upcoming Karnataka Job Notifications.');
     renderCompact('admit-card-list', admitJobs, 'Check back soon for new Admit Cards.');
     renderCompact('results-list', resultJobs, 'Check back soon for new Exam Results.');
 

@@ -387,7 +387,7 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 /* Live Stats Bar */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
   margin: 16px 0;
 }
@@ -556,6 +556,15 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 .badge-primary { background: #dbeafe; color: #1e3a8a; }
 .badge-state { background: #dcfce7; color: #14532d; }
 .badge-date { background: #f1f5f9; color: #334155; }
+.badge-upcoming {
+  background: #e0f2fe;
+  color: #0369a1;
+  margin-left: 5px;
+  font-size: 0.65rem;
+  padding: 1px 6px;
+  vertical-align: middle;
+  text-transform: uppercase;
+}
 
 /* Education Grid */
 .edu-grid {

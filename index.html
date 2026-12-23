@@ -9,7 +9,7 @@
   <meta property="og:title" content="Karnataka Jobs Hub | ಉದ್ಯೋಗ ಕೇಂದ್ರ Jobs Hub" />
   <meta property="og:description" content="Latest Karnataka &amp; Central Government Job Notifications, Admit Cards, Results, and Exam Updates." />
   <meta property="og:type" content="website" />
-  <link rel="stylesheet" href="css/style.css?v=20261227" />
+  <link rel="stylesheet" href="css/style.css?v=20261228" />
 </head>
 <body>
   <header class="site-header">
@@ -28,11 +28,13 @@
         <a href="index.html">Home</a>
         <a href="category.html?cat=All">All Jobs</a>
         <a href="category.html?cat=Karnataka+Jobs">Karnataka Jobs</a>
-        <a href="category.html?cat=KPSC">KPSC / KEA</a>
-        <a href="category.html?cat=Central+Jobs">Central Jobs</a>
+        <a href="category.html?cat=KEA">KEA</a>
+        <a href="category.html?cat=KPSC">KPSC</a>
+        <a href="category.html?cat=Central+Board">Central Board</a>
         <a href="category.html?cat=Railway">Railway Jobs</a>
         <a href="category.html?cat=Admit+Card">Admit Card</a>
         <a href="category.html?cat=Results">Results</a>
+        <a href="category.html?cat=Upcoming+Jobs">Upcoming Jobs</a>
       </nav>
     </div>
   </header>
@@ -52,8 +54,10 @@
         <button type="submit">Search</button>
       </form>
       <div class="pill-bar">
+        <a class="pill" href="category.html?cat=Upcoming+Jobs">ಮುಂಬರುವ ಉದ್ಯೋಗಗಳು (Upcoming)</a>
         <a class="pill" href="category.html?cat=Karnataka+Jobs">ಕರ್ನಾಟಕ ಉದ್ಯೋಗಗಳು</a>
-        <a class="pill" href="category.html?cat=Central+Jobs">ಕೇಂದ್ರ ಉದ್ಯೋಗಗಳು</a>
+        <a class="pill" href="category.html?cat=Central+Board">ಕೇಂದ್ರ ಉದ್ಯೋಗಗಳು</a>
+        <a class="pill" href="category.html?cat=KEA">ಕೆಇಎ (KEA)</a>
         <a class="pill" href="category.html?cat=KPSC">ಕೆಪಿಎಸ್ಸಿ (KPSC)</a>
         <a class="pill" href="category.html?cat=Railway">ರೈಲ್ವೆ (Railway)</a>
         <a class="pill" href="category.html?cat=Postal">ಪೋಸ್ಟಲ್ (Postal)</a>
@@ -79,6 +83,10 @@
         <span class="stat-num" id="stat-ka">--</span>
         <span class="stat-label">Karnataka Jobs</span>
       </a>
+      <a class="stat-card bg-teal" href="category.html?cat=Upcoming+Jobs">
+        <span class="stat-num" id="stat-upcoming">--</span>
+        <span class="stat-label">Upcoming Jobs</span>
+      </a>
       <a class="stat-card bg-orange" href="category.html?cat=Admit+Card">
         <span class="stat-num" id="stat-admit">--</span>
         <span class="stat-label">Admit Cards</span>
@@ -94,6 +102,17 @@
 
     <div class="page-grid">
       <div>
+        <!-- Upcoming Jobs Section -->
+        <section class="card">
+          <div class="section-header">
+            <h2>Upcoming Jobs / ಮುಂಬರುವ ಉದ್ಯೋಗಗಳು</h2>
+            <a href="category.html?cat=Upcoming+Jobs">View All &rarr;</a>
+          </div>
+          <ul class="compact-list" id="upcoming-jobs-list">
+            <li class="empty-state">Loading upcoming job notifications...</li>
+          </ul>
+        </section>
+
         <!-- Latest Job Notifications Table -->
         <section class="card">
           <div class="section-header">
@@ -162,8 +181,11 @@
         <div class="card sidebar-card">
           <h3>Sidebar Categories List</h3>
           <ul class="sidebar-links">
+            <li><a href="category.html?cat=Upcoming+Jobs">Upcoming Jobs / ಮುಂಬರುವ ಉದ್ಯೋಗಗಳು</a></li>
             <li><a href="category.html?cat=Karnataka+Jobs">Karnataka State Govt</a></li>
-            <li><a href="category.html?cat=Central+Jobs">Central Govt Jobs</a></li>
+            <li><a href="category.html?cat=KEA">KEA Updates</a></li>
+            <li><a href="category.html?cat=KPSC">KPSC Updates</a></li>
+            <li><a href="category.html?cat=Central+Board">Central Board Jobs</a></li>
             <li><a href="category.html?cat=Bank">Banking Sector</a></li>
             <li><a href="category.html?cat=Railway">Railway Jobs (RRB)</a></li>
             <li><a href="category.html?cat=Police">Police Department</a></li>
@@ -190,6 +212,7 @@
             <li><a href="disclaimer.html">Disclaimer</a></li>
             <li><a href="privacy.html">Privacy Policy</a></li>
             <li><a href="contact.html">Contact Us</a></li>
+            <li><a href="creator.html">Image-to-Article Creator (Manual)</a></li>
           </ul>
         </div>
       </aside>
