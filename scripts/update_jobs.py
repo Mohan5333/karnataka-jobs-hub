@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -249,6 +250,80 @@ def generate_banner_svg(job: dict[str, Any]) -> str:
 """
 
 
+def official_portal_url(org: str, category: str, title: str) -> str:
+    """Returns the verified official recruitment portal for a board/department."""
+    hay = f"{org} {category} {title}".lower()
+    portals = [
+        ("kea", "https://cetonline.karnataka.gov.in/kea/"),
+        ("kset", "https://cetonline.karnataka.gov.in/kea/"),
+        ("karnataka examinations authority", "https://cetonline.karnataka.gov.in/kea/"),
+        ("kpsc", "https://kpsc.kar.nic.in/"),
+        ("ksfes", "https://ksfes.karnataka.gov.in/"),
+        ("ksp", "https://recruitment.ksp.gov.in/"),
+        ("police", "https://recruitment.ksp.gov.in/"),
+        ("school education", "https://schooleducation.karnataka.gov.in/"),
+        ("teacher", "https://schooleducation.karnataka.gov.in/"),
+        ("gpstr", "https://schooleducation.karnataka.gov.in/"),
+        ("hstr", "https://schooleducation.karnataka.gov.in/"),
+        ("nhm", "https://karunadu.karnataka.gov.in/hfw/nhm/"),
+        ("dhfws", "https://karunadu.karnataka.gov.in/hfw/"),
+        ("health", "https://karunadu.karnataka.gov.in/hfw/"),
+        ("forest", "https://aranya.gov.in/"),
+        ("kfd", "https://aranya.gov.in/"),
+        ("rdpr", "https://rdpr.karnataka.gov.in/"),
+        ("gram panchayat", "https://rdpr.karnataka.gov.in/"),
+        ("zilla panchayat", "https://rdpr.karnataka.gov.in/"),
+        ("taluk panchayat", "https://rdpr.karnataka.gov.in/"),
+        ("anganwadi", "https://anganwadirecruit.kar.nic.in/"),
+        ("wcd", "https://dwcd.karnataka.gov.in/"),
+        ("kptcl", "https://kptcl.karnataka.gov.in/"),
+        ("bescom", "https://bescom.karnataka.gov.in/"),
+        ("hescom", "https://hescom.karnataka.gov.in/"),
+        ("gescom", "https://gescom.karnataka.gov.in/"),
+        ("mescom", "https://mescom.karnataka.gov.in/"),
+        ("ksrtc", "https://ksrtc.in/"),
+        ("bmtc", "https://mybmtc.karnataka.gov.in/"),
+        ("bmrcl", "https://english.bmrc.co.in/"),
+        ("namma metro", "https://english.bmrc.co.in/"),
+        ("high court", "https://karnatakajudiciary.kar.nic.in/"),
+        ("district court", "https://districts.ecourts.gov.in/karnataka"),
+        ("bbmp", "https://bbmp.gov.in/"),
+        ("bda", "https://bdabangalore.org/"),
+        ("bwssb", "https://bwssb.karnataka.gov.in/"),
+        ("kpcl", "https://kpcl.karnataka.gov.in/"),
+        ("kmf", "https://www.kmfnandini.coop/"),
+        ("revenue", "https://landrecords.karnataka.gov.in/"),
+        ("rrb", "https://www.rrbbnc.gov.in/"),
+        ("railway", "https://www.rrbbnc.gov.in/"),
+        ("rrc", "https://www.rrchubli.in/"),
+        ("ssc", "https://ssc.gov.in/"),
+        ("upsc", "https://upsconline.nic.in/"),
+        ("india post", "https://indiapostgdsonline.gov.in/"),
+        ("gds", "https://indiapostgdsonline.gov.in/"),
+        ("ibps", "https://www.ibps.in/"),
+        ("sbi", "https://sbi.co.in/web/careers"),
+        ("rbi", "https://opportunities.rbi.org.in/"),
+        ("nabard", "https://www.nabard.org/careers-notices1.aspx"),
+        ("canara bank", "https://canarabank.com/pages/Recruitment"),
+        ("karnataka bank", "https://karnatakabank.com/careers"),
+        ("hal", "https://hal-india.co.in/Career_Details"),
+        ("bel", "https://bel-india.in/careers/"),
+        ("beml", "https://www.bemlindia.in/current-recruitment/"),
+        ("bhel", "https://careers.bhel.in/"),
+        ("isro", "https://www.isro.gov.in/Careers.html"),
+        ("drdo", "https://www.drdo.gov.in/drdo/careers"),
+        ("esic", "https://www.esic.gov.in/recruitments"),
+        ("epfo", "https://www.epfindia.gov.in/"),
+        ("crpf", "https://rect.crpf.gov.in/"),
+        ("bsf", "https://rectt.bsf.gov.in/"),
+        ("cisf", "https://cisfrectt.cisf.gov.in/"),
+    ]
+    for key, url in portals:
+        if key in hay:
+            return url
+    return "https://karnataka.gov.in/"
+
+
 def build_article_html(job: dict[str, Any], site_url: str) -> str:
     title_esc = html.escape(job["title"])
     org_esc = html.escape(job.get("organization", "Government Recruitment Board"))
@@ -262,9 +337,30 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
     pay_esc = html.escape(job.get("pay_scale", "As per official notification"))
     age_esc = html.escape(job.get("age_limit", "Check Official Notification"))
     sel_esc = html.escape(job.get("selection_process", "As per official board rules"))
-    link_esc = html.escape(job.get("official_url", "#"))
-    apply_esc = html.escape(job.get("apply_url", link_esc))
-    pdf_esc = html.escape(job.get("notification_pdf_url", link_esc))
+    raw_official = (job.get("official_url") or "").strip()
+    is_news_redirect = (not raw_official) or ("news.google.com" in raw_official) or (raw_official == "#")
+    portal_url = official_portal_url(
+        job.get("organization", ""),
+        job.get("category", ""),
+        job.get("title", ""),
+    ) if is_news_redirect else raw_official
+
+    raw_apply = (job.get("apply_url") or "").strip()
+    apply_url = raw_apply if (raw_apply and "news.google.com" not in raw_apply and raw_apply != "#") else portal_url
+
+    raw_pdf = (job.get("notification_pdf_url") or "").strip()
+    has_direct_pdf = bool(raw_pdf and raw_pdf.lower().split("?")[0].endswith(".pdf") and "news.google.com" not in raw_pdf)
+    pdf_url = raw_pdf if has_direct_pdf else portal_url
+
+    link_esc = html.escape(portal_url)
+    apply_esc = html.escape(apply_url)
+    pdf_esc = html.escape(pdf_url)
+    news_source_row = (
+        f'\n            <tr>\n              <td><strong>Reference News Article</strong></td>\n'
+        f'              <td><a class="link-pill link-pill-blue" href="{html.escape(raw_official)}" target="_blank" rel="noopener noreferrer nofollow">Read Source Report</a></td>\n            </tr>'
+        if (is_news_redirect and raw_official and raw_official != "#")
+        else ""
+    )
     slug = job["slug"]
     canonical = f"{site_url}/jobs/{slug}.html"
     og_img_ext = "png" if (IMAGES_DIR / f"{slug}.png").exists() else "svg"
@@ -290,7 +386,8 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         for cat_lbl, fee_val in fees_list
     )
 
-    pdf_btn_label = "Download PDF" if pdf_esc.lower().endswith(".pdf") else "Notification / PDF Portal"
+    pdf_row_label = "Official Notification PDF" if has_direct_pdf else "Official Notification Portal"
+    pdf_btn_label = "Download PDF" if has_direct_pdf else "Open Official Portal"
 
     ld_json = json.dumps(
         {
@@ -436,13 +533,13 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
               <td><a class="link-pill link-pill-blue" href="{apply_esc}" target="_blank" rel="noopener noreferrer nofollow">Click Here &rarr;</a></td>
             </tr>
             <tr>
-              <td><strong>Official Notification PDF</strong></td>
+              <td><strong>{pdf_row_label}</strong></td>
               <td><a class="link-pill link-pill-red" href="{pdf_esc}" target="_blank" rel="noopener noreferrer nofollow">{pdf_btn_label}</a></td>
             </tr>
             <tr>
               <td><strong>Official Website</strong></td>
-              <td><a class="link-pill link-pill-green" href="{link_esc}" target="_blank" rel="noopener noreferrer nofollow">Visit Portal</a></td>
-            </tr>
+              <td><a class="link-pill link-pill-green" href="{link_esc}" target="_blank" rel="noopener noreferrer nofollow">Visit Official Site</a></td>
+            </tr>{news_source_row}
             <tr>
               <td><strong>Share Job Alert</strong></td>
               <td>
@@ -653,6 +750,7 @@ def main() -> int:
         for feed in sources.get("feeds", []):
             url = feed["url"]
             try:
+                time.sleep(0.8)
                 resp = requests.get(url, timeout=20, headers=headers)
                 resp.raise_for_status()
                 parsed = feedparser.parse(resp.content)
