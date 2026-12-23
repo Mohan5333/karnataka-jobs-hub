@@ -17,6 +17,7 @@ import sys
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -35,6 +36,93 @@ try:
     import requests  # type: ignore
 except ImportError:
     requests = None
+
+try:
+    from bs4 import BeautifulSoup  # type: ignore
+except ImportError:
+    BeautifulSoup = None
+
+
+def extract_pdf_and_official_links(article_url: str, fallback_portal: str = "") -> dict[str, str]:
+    """
+    Safely inspects an article URL (and follows redirects) to grab any REAL direct
+    notification `.pdf` link and official `.gov.in`/`.nic.in`/board portal link.
+    Never fabricates URLs; returns empty strings if none are found.
+    """
+    result = {"notification_pdf_url": "", "apply_url": ""}
+    if not article_url or article_url == "#" or requests is None or BeautifulSoup is None:
+        return result
+
+    browser_headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+        )
+    }
+    try:
+        resp = requests.get(article_url, headers=browser_headers, timeout=8, allow_redirects=True)
+        if not resp.ok:
+            return result
+        final_url = resp.url or article_url
+        # If the link itself is already a direct PDF
+        if final_url.lower().split("?")[0].endswith(".pdf") or "application/pdf" in resp.headers.get("Content-Type", "").lower():
+            result["notification_pdf_url"] = final_url
+            return result
+        if "text/html" not in resp.headers.get("Content-Type", "").lower():
+            return result
+
+        soup = BeautifulSoup(resp.text[:300000], "html.parser")
+        pdf_candidates: list[tuple[int, str]] = []
+        official_candidates: list[tuple[int, str]] = []
+        official_hosts = (
+            ".gov.in", ".nic.in", ".bank.in", ".ac.in", ".edu.in",
+            "ibps.in", "sbi.co.in", "rbi.org.in", "nabard.org", "canarabank.com",
+            "karnatakabank.com", "hal-india.co.in", "bel-india.in", "bemlindia.in",
+            "bhel.in", "isro.gov.in", "drdo.gov.in", "ksrtc.in", "bmrc.co.in",
+            "rrbbnc.gov.in", "rrchubli.in", "kmfnandini.coop",
+        )
+        skip_words = ("privacy", "terms", "cookie", "epaper", "brochure", "annual-report", "annual_report", "calendar", "newsletter")
+        good_pdf_words = ("notification", "advt", "advertisement", "recruit", "vacancy", "corrigendum", "notice", "result", "merit", "syllabus", "admit", "hall", "cen", "kpsc", "kea", "ksp")
+
+        for a in soup.find_all("a", href=True):
+            href = urljoin(final_url, a["href"].strip())
+            if not href.startswith(("http://", "https://")):
+                continue
+            parsed = urlparse(href)
+            host = (parsed.hostname or "").lower()
+            path_low = parsed.path.lower()
+            text_low = (a.get_text(" ", strip=True) or "").lower()
+            combo = f"{path_low} {text_low}"
+
+            if "news.google.com" in host or any(s in host for s in ("facebook.com", "twitter.com", "x.com", "instagram.com", "youtube.com", "whatsapp.com", "t.me", "linkedin.com")):
+                continue
+
+            if path_low.endswith(".pdf"):
+                if any(sw in combo for sw in skip_words):
+                    continue
+                score = 0
+                if any(h in host for h in official_hosts):
+                    score += 10
+                if any(gw in combo for gw in good_pdf_words):
+                    score += 5
+                if "pdf" in text_low or "download" in text_low or "notification" in text_low:
+                    score += 3
+                pdf_candidates.append((score, href))
+            elif any(h in host for h in official_hosts):
+                score = 1
+                if any(w in combo for w in ("apply", "recruit", "career", "notif", "register", "portal")):
+                    score += 4
+                official_candidates.append((score, href))
+
+        if pdf_candidates:
+            pdf_candidates.sort(key=lambda x: x[0], reverse=True)
+            result["notification_pdf_url"] = pdf_candidates[0][1]
+        if official_candidates:
+            official_candidates.sort(key=lambda x: x[0], reverse=True)
+            result["apply_url"] = official_candidates[0][1]
+    except Exception:
+        return result
+    return result
 
 
 def slugify(text: str, max_len: int = 70) -> str:
@@ -387,7 +475,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
     )
 
     pdf_row_label = "Official Notification PDF" if has_direct_pdf else "Official Notification Portal"
-    pdf_btn_label = "Download PDF" if has_direct_pdf else "Open Official Portal"
+    pdf_btn_label = "Open / Download PDF" if has_direct_pdf else "Open Official Portal"
 
     ld_json = json.dumps(
         {
@@ -800,6 +888,12 @@ def main() -> int:
                     "is_upcoming": infer_is_upcoming(title, summary) or cat == "Upcoming Jobs",
                     "source": feed.get("name", "Official Feed"),
                 }
+                extracted = extract_pdf_and_official_links(link)
+                if extracted["notification_pdf_url"]:
+                    job["notification_pdf_url"] = extracted["notification_pdf_url"]
+                if extracted["apply_url"]:
+                    job["apply_url"] = extracted["apply_url"]
+                job["pdf_checked"] = True
                 IMAGES_DIR.mkdir(parents=True, exist_ok=True)
                 png_file = IMAGES_DIR / f"{slug}.png"
                 has_png = generate_banner_png(job, png_file)
@@ -808,6 +902,30 @@ def main() -> int:
                 seen_titles.add(title.lower())
                 post_to_telegram(job, site_url, png_file if has_png else None)
                 new_count += 1
+
+        # Backfill real direct PDF / official links for up to 25 recent unchecked existing jobs per run
+        backfilled = 0
+        pdfs_found = 0
+        for job in existing_jobs:
+            if backfilled >= 25:
+                break
+            if job.get("pdf_checked") or (job.get("notification_pdf_url", "").lower().split("?")[0].endswith(".pdf")):
+                continue
+            src_url = job.get("official_url", "")
+            if not src_url or src_url == "#":
+                job["pdf_checked"] = True
+                continue
+            extracted = extract_pdf_and_official_links(src_url)
+            if extracted["notification_pdf_url"]:
+                job["notification_pdf_url"] = extracted["notification_pdf_url"]
+                pdfs_found += 1
+            if extracted["apply_url"] and not job.get("apply_url"):
+                job["apply_url"] = extracted["apply_url"]
+            job["pdf_checked"] = True
+            backfilled += 1
+            time.sleep(0.3)
+        if backfilled:
+            print(f"[INFO] Backfilled {backfilled} existing jobs for direct PDF/official links (found {pdfs_found} direct PDFs).")
     else:
         print("[INFO] feedparser/requests not installed; regenerating HTML pages & sitemap only.")
 
