@@ -1,8 +1,8 @@
 {
   "site_url": "https://karnatakajobshub.pages.dev",
   "site_name": "Karnataka Jobs Hub",
-  "max_items_per_feed": 8,
-  "max_total_jobs": 200,
+  "max_items_per_feed": 10,
+  "max_total_jobs": 300,
   "feeds": [
     {
       "name": "Upcoming Karnataka Govt Jobs",
@@ -23,52 +23,88 @@
       "url": "https://news.google.com/rss/search?q=KEA+Karnataka+recruitment+OR+KSET+OR+notification+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     },
     {
-      "name": "Karnataka Police (KSP) Jobs",
+      "name": "Karnataka Police (KSP), Fire & Excise Jobs",
       "category": "Police",
       "state": "Karnataka",
-      "url": "https://news.google.com/rss/search?q=Karnataka+Police+KSP+recruitment+PSI+OR+constable+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+      "url": "https://news.google.com/rss/search?q=Karnataka+(KSP+OR+Police+OR+KSFES+OR+Excise+OR+Prison)+recruitment+(PSI+OR+constable+OR+warder+OR+vacancy)+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     },
     {
       "name": "Karnataka Teacher & Education Jobs",
       "category": "Teacher",
       "state": "Karnataka",
-      "url": "https://news.google.com/rss/search?q=Karnataka+teacher+OR+GPSTR+OR+HSTR+OR+TET+recruitment+vacancy+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+      "url": "https://news.google.com/rss/search?q=Karnataka+(teacher+OR+GPSTR+OR+HSTR+OR+PSTR+OR+TET+OR+KGBV+OR+lecturer)+recruitment+vacancy+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     },
     {
       "name": "Karnataka Health, NHM & Medical Jobs",
       "category": "Karnataka Jobs",
       "state": "Karnataka",
-      "url": "https://news.google.com/rss/search?q=Karnataka+Health+Department+OR+NHM+OR+DHFWS+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+      "url": "https://news.google.com/rss/search?q=Karnataka+(%22Health+Department%22+OR+NHM+OR+DHFWS+OR+Staff+Nurse+OR+Medical+Officer+OR+Asha)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     },
     {
       "name": "Karnataka Energy & Transport (KPTCL, BESCOM, KSRTC)",
       "category": "Karnataka Jobs",
       "state": "Karnataka",
-      "url": "https://news.google.com/rss/search?q=(KPTCL+OR+BESCOM+OR+HESCOM+OR+KSRTC+OR+BMTC+OR+NWKRTC+OR+KKRTC)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+      "url": "https://news.google.com/rss/search?q=(KPTCL+OR+BESCOM+OR+HESCOM+OR+GESCOM+OR+MESCOM+OR+KSRTC+OR+BMTC+OR+NWKRTC+OR+KKRTC)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     },
     {
-      "name": "Karnataka Revenue, RDPR, Forest & Anganwadi",
+      "name": "Karnataka Forest, Revenue & Agriculture Jobs",
       "category": "Karnataka Jobs",
       "state": "Karnataka",
-      "url": "https://news.google.com/rss/search?q=Karnataka+(RDPR+OR+PDO+OR+Forest+OR+Anganwadi+OR+Village+Accountant+OR+WCD)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+      "url": "https://news.google.com/rss/search?q=Karnataka+(Forest+Guard+OR+DRFO+OR+Revenue+OR+%22Village+Accountant%22+OR+Agriculture+OR+Horticulture+OR+%22Animal+Husbandry%22)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     },
     {
-      "name": "Karnataka High Court, District Court & BBMP",
+      "name": "Karnataka Gram Panchayat & Taluk Level Jobs",
       "category": "Karnataka Jobs",
       "state": "Karnataka",
-      "url": "https://news.google.com/rss/search?q=(%22High+Court+of+Karnataka%22+OR+%22District+Court%22+OR+BBMP+OR+PWD)+Karnataka+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+      "url": "https://news.google.com/rss/search?q=Karnataka+(%22Gram+Panchayat%22+OR+%22Taluk+Panchayat%22+OR+PDO+OR+RDPR+OR+Tahsildar+OR+%22Bill+Collector%22+OR+%22Data+Entry+Operator%22+OR+%22Gram+Sahayak%22)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     },
     {
-      "name": "Karnataka DC Office & District Govt Jobs",
+      "name": "Karnataka District Level & DC Office Jobs",
       "category": "Karnataka Jobs",
       "state": "Karnataka",
-      "url": "https://news.google.com/rss/search?q=Karnataka+(%22DC+Office%22+OR+%22Deputy+Commissioner%22+OR+Tahsildar+OR+%22Zilla+Panchayat%22+OR+%22DCC+Bank%22+OR+KMF)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+      "url": "https://news.google.com/rss/search?q=Karnataka+(%22DC+Office%22+OR+%22Deputy+Commissioner%22+OR+%22Zilla+Panchayat%22+OR+Anganwadi+OR+WCD+OR+%22Social+Welfare%22+OR+BCWD)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     },
     {
-      "name": "Karnataka Universities, Metro, BDA & Corporations",
+      "name": "Karnataka High Court & District Court Jobs",
       "category": "Karnataka Jobs",
       "state": "Karnataka",
-      "url": "https://news.google.com/rss/search?q=Karnataka+(BMRCL+OR+Namma+Metro+OR+BDA+OR+BWSSB+OR+KPCL+OR+KIADB+OR+University)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+      "url": "https://news.google.com/rss/search?q=(%22High+Court+of+Karnataka%22+OR+%22District+Court%22+OR+eCourts+OR+Judiciary)+Karnataka+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "name": "Karnataka Municipal, Metro, BDA & Boards",
+      "category": "Karnataka Jobs",
+      "state": "Karnataka",
+      "url": "https://news.google.com/rss/search?q=Karnataka+(BBMP+OR+BDA+OR+BMRCL+OR+%22Namma+Metro%22+OR+BWSSB+OR+KUWSDB+OR+PWD+OR+KMF+OR+KIADB+OR+KPCL+OR+%22City+Corporation%22+OR+%22Town+Municipal%22)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "name": "Karnataka Universities & Research Institutes",
+      "category": "Karnataka Jobs",
+      "state": "Karnataka",
+      "url": "https://news.google.com/rss/search?q=Karnataka+(University+OR+VTU+OR+IISc+OR+IIIT+OR+NITK+OR+UAS+OR+RGUHS)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "name": "Karnataka Cooperative, Apex, DCC & Regional Banks",
+      "category": "Bank",
+      "state": "Karnataka",
+      "url": "https://news.google.com/rss/search?q=(%22DCC+Bank%22+OR+%22Apex+Bank%22+OR+%22Karnataka+Bank%22+OR+%22Karnataka+Grameena+Bank%22+OR+%22Canara+Bank%22+OR+SRB+Karnataka+OR+Cooperative+Bank)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "name": "National Banking Jobs (IBPS, SBI, RBI, NABARD)",
+      "category": "Bank",
+      "state": "All India",
+      "url": "https://news.google.com/rss/search?q=(IBPS+OR+SBI+OR+RBI+OR+NABARD+OR+%22Bank+of+Baroda%22+OR+%22Union+Bank%22)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "name": "India Post & GDS Recruitment",
+      "category": "Postal",
+      "state": "All India",
+      "url": "https://news.google.com/rss/search?q=(%22India+Post%22+OR+GDS+OR+Postal+Circle)+Karnataka+OR+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "name": "Karnataka Defence PSUs (HAL, BEL, BEML, DRDO, ISRO)",
+      "category": "Central Jobs",
+      "state": "Karnataka",
+      "url": "https://news.google.com/rss/search?q=(HAL+OR+BEL+OR+BEML+OR+DRDO+OR+ISRO+OR+BHEL+OR+BSNL+OR+NTPC)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     },
     {
       "name": "Railway (RRB Bengaluru / SWR) Jobs",
@@ -80,25 +116,31 @@
       "name": "Central Govt, SSC & UPSC Jobs",
       "category": "Central Jobs",
       "state": "All India",
-      "url": "https://news.google.com/rss/search?q=(SSC+OR+UPSC+OR+DRDO+OR+ISRO)+recruitment+notification+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+      "url": "https://news.google.com/rss/search?q=(SSC+OR+UPSC+OR+ESIC+OR+EPFO+OR+FCI+OR+AIIMS)+recruitment+notification+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     },
     {
-      "name": "Banking & India Post GDS Jobs",
-      "category": "Bank",
+      "name": "Indian Army, Navy, Air Force & CAPF Jobs",
+      "category": "Central Jobs",
       "state": "All India",
-      "url": "https://news.google.com/rss/search?q=(IBPS+OR+SBI+OR+RBI+OR+%22India+Post+GDS%22)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+      "url": "https://news.google.com/rss/search?q=(Agniveer+OR+%22Indian+Army%22+OR+%22Indian+Navy%22+OR+%22Air+Force%22+OR+CRPF+OR+BSF+OR+CISF+OR+CAPF)+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
+      "name": "Kannada Govt Job News (State, District, Gram Panchayat)",
+      "category": "Karnataka Jobs",
+      "state": "Karnataka",
+      "url": "https://news.google.com/rss/search?q=%E0%B2%95%E0%B2%B0%E0%B3%8D%E0%B2%A8%E0%B2%BE%E0%B2%9F%E0%B2%95+%E0%B2%B8%E0%B2%B0%E0%B3%8D%E0%B2%95%E0%B2%BE%E0%B2%B0%E0%B2%BF+%E0%B2%89%E0%B2%A6%E0%B3%8D%E0%B2%AF%E0%B3%8B%E0%B2%97+%E0%B2%A8%E0%B3%87%E0%B2%AE%E0%B2%95%E0%B2%BE%E0%B2%A4%E0%B2%BF&hl=kn&gl=IN&ceid=IN:kn"
     },
     {
       "name": "Karnataka Admit Cards & Hall Tickets",
       "category": "Admit Card",
       "state": "Karnataka",
-      "url": "https://news.google.com/rss/search?q=Karnataka+(KPSC+OR+KEA+OR+KSP+OR+RRB)+(admit+card+OR+hall+ticket)+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+      "url": "https://news.google.com/rss/search?q=Karnataka+(KPSC+OR+KEA+OR+KSP+OR+RRB+OR+Bank)+(admit+card+OR+hall+ticket)+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     },
     {
       "name": "Karnataka Exam Results & Answer Keys",
       "category": "Results",
       "state": "Karnataka",
-      "url": "https://news.google.com/rss/search?q=Karnataka+(KPSC+OR+KEA+OR+KSP+OR+RRB)+(result+OR+merit+list+OR+answer+key)+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
+      "url": "https://news.google.com/rss/search?q=Karnataka+(KPSC+OR+KEA+OR+KSP+OR+RRB+OR+Bank)+(result+OR+merit+list+OR+answer+key)+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     }
   ]
 }

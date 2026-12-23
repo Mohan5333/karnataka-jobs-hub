@@ -65,11 +65,11 @@ def infer_category(title: str, default_cat: str) -> str:
         return "Railway"
     if any(k in t for k in ("postal", "gds", "india post")):
         return "Postal"
-    if any(k in t for k in ("bank", "ibps", "sbi", "rbi")):
+    if any(k in t for k in ("bank", "ibps", "sbi", "rbi", "nabard", "dcc bank", "apex bank", "canara bank", "karnataka bank", "grameena bank", "cooperative bank")):
         return "Bank"
-    if any(k in t for k in ("police", "ksp", "psi", "constable")):
+    if any(k in t for k in ("police", "ksp", "ksfes", "psi", "constable", "warder", "excise")):
         return "Police"
-    if any(k in t for k in ("teacher", "kset", "tet", "ctet", "lecturer", "professor", "gpstr", "hstr", "pstr")):
+    if any(k in t for k in ("teacher", "kset", "tet", "ctet", "lecturer", "professor", "gpstr", "hstr", "pstr", "kgbv")):
         return "Teacher"
     if any(k in t for k in ("kea", "kset", "pgcet", "kcet")):
         return "KEA"
@@ -77,7 +77,7 @@ def infer_category(title: str, default_cat: str) -> str:
         return "KPSC"
     if any(k in t for k in ("upcoming", "expected", "shortly")):
         return "Upcoming Jobs"
-    if any(k in t for k in ("health", "nhm", "dhfws", "forest", "rdpr", "pdo", "anganwadi", "wcd", "kptcl", "bescom", "hescom", "ksrtc", "bmtc", "nwkrtc", "kkrtc", "bbmp", "pwd", "high court", "district court", "village accountant", "dc office", "deputy commissioner", "tahsildar", "zilla panchayat", "dcc bank", "kmf", "bmrcl", "bda", "bwssb", "kpcl", "kiadb", "university", "municipality", "corporation")):
+    if any(k in t for k in ("health", "nhm", "dhfws", "forest", "rdpr", "pdo", "anganwadi", "wcd", "kptcl", "bescom", "hescom", "gescom", "mescom", "ksrtc", "bmtc", "nwkrtc", "kkrtc", "bbmp", "pwd", "high court", "district court", "village accountant", "dc office", "deputy commissioner", "tahsildar", "zilla panchayat", "taluk panchayat", "gram panchayat", "bill collector", "gram sahayak", "kmf", "bmrcl", "bda", "bwssb", "kuwsdb", "kpcl", "kiadb", "university", "municipality", "city corporation", "town municipal", "social welfare", "bcwd", "agriculture", "horticulture", "animal husbandry")):
         return "Karnataka Jobs"
     return default_cat
 
@@ -104,7 +104,25 @@ def infer_org(title: str) -> str:
         ("DEPUTY COMMISSIONER", "District Deputy Commissioner (DC) Office, Karnataka"),
         ("TAHSILDAR", "Taluk / Tahsildar Office, Karnataka"),
         ("ZILLA PANCHAYAT", "Karnataka Zilla Panchayat"),
+        ("TALUK PANCHAYAT", "Karnataka Taluk Panchayat"),
+        ("GRAM PANCHAYAT", "Karnataka Gram Panchayat (RDPR)"),
+        ("BILL COLLECTOR", "Karnataka Gram Panchayat (RDPR)"),
+        ("APEX BANK", "Karnataka State Cooperative Apex Bank"),
         ("DCC BANK", "Karnataka District Central Cooperative (DCC) Bank"),
+        ("KARNATAKA GRAMEENA BANK", "Karnataka Grameena Bank (KGB)"),
+        ("KARNATAKA BANK", "Karnataka Bank"),
+        ("CANARA BANK", "Canara Bank"),
+        ("NABARD", "NABARD"),
+        ("HAL", "Hindustan Aeronautics Limited (HAL)"),
+        ("BEL", "Bharat Electronics Limited (BEL)"),
+        ("BEML", "Bharat Earth Movers Limited (BEML)"),
+        ("BHEL", "Bharat Heavy Electricals Limited (BHEL)"),
+        ("BSNL", "Bharat Sanchar Nigam Limited (BSNL)"),
+        ("NTPC", "NTPC Limited"),
+        ("ESIC", "Employees' State Insurance Corporation (ESIC)"),
+        ("EPFO", "Employees' Provident Fund Organisation (EPFO)"),
+        ("AIIMS", "All India Institute of Medical Sciences (AIIMS)"),
+        ("KSFES", "Karnataka State Fire & Emergency Services (KSFES)"),
         ("KMF", "Karnataka Milk Federation (KMF)"),
         ("BMRCL", "Bengaluru Metro Rail Corporation (BMRCL)"),
         ("BDA", "Bangalore Development Authority (BDA)"),
