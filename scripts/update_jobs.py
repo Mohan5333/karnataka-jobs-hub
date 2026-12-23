@@ -580,14 +580,14 @@ def post_to_telegram(job: dict[str, Any], site_url: str, png_path: Path | None =
     try:
         if png_path and png_path.exists():
             with png_path.open("rb") as f:
-                requests.post(
+                resp = requests.post(
                     f"https://api.telegram.org/bot{bot_token}/sendPhoto",
                     data={"chat_id": chat_id, "caption": caption, "parse_mode": "HTML"},
                     files={"photo": (png_path.name, f, "image/png")},
                     timeout=20,
                 )
         else:
-            requests.post(
+            resp = requests.post(
                 f"https://api.telegram.org/bot{bot_token}/sendMessage",
                 json={
                     "chat_id": chat_id,
@@ -597,6 +597,11 @@ def post_to_telegram(job: dict[str, Any], site_url: str, png_path: Path | None =
                 },
                 timeout=15,
             )
+        if resp.ok:
+            print(f"[OK] Telegram posted: {job['slug']}")
+        else:
+            # Never print bot_token or full URL; log status & Telegram description only
+            print(f"[WARN] Telegram HTTP {resp.status_code} for {job['slug']}: {resp.text[:200]}", file=sys.stderr)
     except Exception as exc:
         print(f"[WARN] Telegram post failed for {job['slug']}: {exc}", file=sys.stderr)
 
