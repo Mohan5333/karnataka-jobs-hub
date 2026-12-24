@@ -11,6 +11,12 @@
       "url": "https://news.google.com/rss/search?q=Karnataka+upcoming+government+jobs+recruitment+2026+OR+2027&hl=en-IN&gl=IN&ceid=IN:en"
     },
     {
+      "name": "Upcoming 2027 Exam Calendar & Recruitments",
+      "category": "Upcoming Jobs",
+      "state": "All India",
+      "url": "https://news.google.com/rss/search?q=(KPSC+OR+KEA+OR+SSC+OR+UPSC+OR+RRB+OR+IBPS)+(exam+calendar+OR+upcoming+recruitment+OR+expected+notification)+2027&hl=en-IN&gl=IN&ceid=IN:en"
+    },
+    {
       "name": "KPSC Recruitment Notifications",
       "category": "KPSC",
       "state": "Karnataka",

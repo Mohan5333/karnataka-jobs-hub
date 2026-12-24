@@ -95,14 +95,11 @@ def decode_google_news_url(gnews_url: str) -> str:
     return gnews_url
 
 
+# Only keep official PDF pages reachable without US-runner geo-timeouts
 OFFICIAL_PDF_PAGES = [
     ("KEA", "Karnataka Examinations Authority (KEA)", "Karnataka", "https://cetonline.karnataka.gov.in/kea/"),
     ("KPSC", "Karnataka Public Service Commission (KPSC)", "Karnataka", "https://kpsc.kar.nic.in/"),
     ("Police", "Karnataka State Police (KSP)", "Karnataka", "https://recruitment.ksp.gov.in/"),
-    ("Teacher", "Department of School Education, Karnataka", "Karnataka", "https://schooleducation.karnataka.gov.in/"),
-    ("Karnataka Jobs", "Karnataka Forest Department", "Karnataka", "https://aranya.gov.in/"),
-    ("Karnataka Jobs", "High Court of Karnataka", "Karnataka", "https://karnatakajudiciary.kar.nic.in/"),
-    ("Railway", "Railway Recruitment Board (RRB Bengaluru)", "All India", "https://www.rrbbnc.gov.in/"),
 ]
 
 
@@ -296,31 +293,61 @@ def slugify(text: str, max_len: int = 70) -> str:
     return (text[:max_len].rstrip("-")) or "job-notification"
 
 
+def extract_date_label(title: str) -> str:
+    """Extracts a real date/month/year label written in the headline, or empty string."""
+    m = re.search(
+        r"\b(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+202[67])\b",
+        title,
+        re.IGNORECASE,
+    )
+    if m:
+        return m.group(1)
+    m = re.search(
+        r"\b((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}(?:,?\s*202[67])?)\b",
+        title,
+        re.IGNORECASE,
+    )
+    if m:
+        return m.group(1)
+    m = re.search(
+        r"\b((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+202[67])\b",
+        title,
+        re.IGNORECASE,
+    )
+    if m:
+        return m.group(1)
+    if "2027" in title and any(k in title.lower() for k in ("upcoming", "expected", "calendar", "soon", "plan")):
+        return "2027 (Expected)"
+    return ""
+
+
 def infer_is_upcoming(title: str, summary: str = "", vacancies: str = "", last_date: str = "", category: str = "") -> bool:
     """
-    True ONLY for future / not-yet-released notifications.
-    Once a notification is officially out/released/open for application, it is
-    automatically removed from Upcoming Jobs (while staying normally in All Jobs
-    and its department category).
+    True ONLY for genuine future / not-yet-released notifications or exam calendars.
+    Excludes released/closing notifications, results, admit cards, and political/opinion news.
     """
     if category in ("Results", "Admit Card", "Answer Key", "Syllabus"):
         return False
     t = title.lower()
-    already_released_or_non_upcoming = (
+    excluded = (
         "notification out", "notification released", "released for", "out for",
         "apply online", "registration open", "link active", "apply before",
-        "closes today", "last chance", "last date", "ends today", "extended",
+        "closes today", "last chance", "last date to apply", "ends today", "extended",
         "result", "merit list", "cutoff", "cut off", "score card", "scorecard",
         "answer key", "admit card", "hall ticket", "call letter", "city intimation",
         "scam", "protest", "strike", "controversy", "resign", "passing",
+        "quota", "bill:", "local jobs bill", "proposes", "rules:", "finalises",
+        "highlights more than", "what athletes", "shortage", "under scanner", "minister",
+        "revises recruitment rules", "paused", "may be paused", "put fresh hiring on hold",
+        "steps down", "row:", "hurdles",
     )
-    if any(b in t for b in already_released_or_non_upcoming):
+    if any(b in t for b in excluded):
         return False
     upcoming_signals = (
         "upcoming", "expected", "notification soon", "soon?", "to be released",
-        "to be announced", "shortly", "approved", "plans to", "aims to",
-        "fast-track", "may release", "likely to", "next month", "tentative",
-        "activates", "short notice soon", "calendar",
+        "to be announced", "shortly", "approved", "aims to", "fast-track",
+        "may release", "likely to", "next month", "tentative", "activates",
+        "exam calendar", "calendar 2027", "recruitment soon", "not yet",
     )
     hay = f"{title} {vacancies} {last_date}".lower()
     return any(k in hay for k in upcoming_signals)
@@ -1121,12 +1148,12 @@ def main() -> int:
                 post_to_telegram(job, site_url, png_file if has_png else None)
                 new_count += 1
 
-        # Backfill real direct PDF / official links for up to 30 recent unchecked existing jobs per run
+        # Backfill real direct PDF / official links for up to 100 recent unchecked existing jobs per run
         backfilled = 0
         pdfs_found = 0
         decoded_ok = 0
         for job in existing_jobs:
-            if backfilled >= 30:
+            if backfilled >= 100:
                 break
             if job.get("pdf_v2_checked") or (job.get("notification_pdf_url", "").lower().split("?")[0].endswith(".pdf")):
                 continue
@@ -1145,7 +1172,7 @@ def main() -> int:
                 job["apply_url"] = extracted["apply_url"]
             job["pdf_v2_checked"] = True
             backfilled += 1
-            time.sleep(0.4)
+            time.sleep(0.25)
         if backfilled:
             print(f"[INFO] Backfilled {backfilled} jobs (decoded {decoded_ok} Google News URLs, found {pdfs_found} direct PDFs).")
     else:
@@ -1158,13 +1185,17 @@ def main() -> int:
     JOBS_DIR.mkdir(parents=True, exist_ok=True)
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     for job in existing_jobs:
+        if job.get("last_date") in ("", "Check Official Notice", None):
+            lbl = extract_date_label(job.get("title", ""))
+            if lbl:
+                job["last_date"] = lbl
         job["is_upcoming"] = infer_is_upcoming(
             job.get("title", ""),
             job.get("summary", ""),
             str(job.get("vacancies", "")),
             str(job.get("last_date", "")),
             str(job.get("category", "")),
-        ) or (job.get("category") == "Upcoming Jobs" and not any(b in job.get("title", "").lower() for b in ("result", "admit card", "answer key", "closes today", "last chance")))
+        )
         png_file = IMAGES_DIR / f"{job['slug']}.png"
         if not png_file.exists():
             generate_banner_png(job, png_file)

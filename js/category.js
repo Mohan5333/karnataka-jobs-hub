@@ -40,10 +40,10 @@
       const catLow = String(j.category || '').toLowerCase();
       if (['results', 'admit card', 'answer key', 'syllabus'].includes(catLow)) return false;
       const tLow = String(j.title || '').toLowerCase();
-      if (/(notification out|notification released|released for|out for|apply online|registration open|link active|apply before|closes today|last chance|last date|ends today|extended|result|merit list|score ?card|cutoff|cut off|answer key|admit card|hall ticket|call letter|city intimation|scam|protest|strike|controversy|resign)/.test(tLow)) return false;
+      if (/(notification out|notification released|released for|out for|apply online|registration open|link active|apply before|closes today|last chance|last date to apply|ends today|extended|result|merit list|score ?card|cutoff|cut off|answer key|admit card|hall ticket|call letter|city intimation|scam|protest|strike|controversy|resign|quota|bill:|proposes|rules:|finalises|highlights more than|what athletes|shortage|under scanner|minister|revises recruitment rules|paused|steps down|row:|hurdles)/.test(tLow)) return false;
       if (j.is_upcoming === true) return true;
       const hay = `${j.title || ''} ${j.vacancies || ''} ${j.last_date || ''}`.toLowerCase();
-      return /(upcoming|expected|notification soon|soon\?|to be released|to be announced|shortly|approved|plans to|aims to|fast-track|may release|likely to|next month|tentative|activates)/.test(hay);
+      return /(upcoming|expected|notification soon|soon\?|to be released|to be announced|shortly|approved|aims to|fast-track|may release|likely to|next month|tentative|activates|exam calendar|calendar 2027|recruitment soon)/.test(hay);
     };
 
     const filtered = jobs.filter((j) => {
