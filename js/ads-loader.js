@@ -18,15 +18,21 @@
       const slotName = el.getAttribute('data-ad-slot');
       const slotId = cfg.adsense.slots && cfg.adsense.slots[slotName];
       if (!slotId) return;
+      const isMultiplex = slotName === 'footerBanner';
+      const isInArticle = slotName === 'inArticleMid';
+      const formatAttrs = isMultiplex
+        ? 'data-ad-format="autorelaxed"'
+        : isInArticle
+          ? 'data-ad-layout="in-article" data-ad-format="fluid"'
+          : 'data-ad-format="auto" data-full-width-responsive="true"';
       el.classList.add('ad-active');
       el.innerHTML = `
         <span class="ad-label">Advertisement</span>
         <ins class="adsbygoogle"
-             style="display:block"
+             style="display:block${isInArticle ? ';text-align:center;' : ''}"
              data-ad-client="${cfg.adsense.clientId}"
              data-ad-slot="${slotId}"
-             data-ad-format="auto"
-             data-full-width-responsive="true"></ins>
+             ${formatAttrs}></ins>
       `;
       try {
         (window.adsbygoogle = window.adsbygoogle || []).push({});
