@@ -36,9 +36,18 @@
     });
   }
 
-  // 2. Adsterra (non-intrusive native banner only)
+  // 2. Adsterra (non-intrusive native banner only, separate container so it doesn't collide with AdSense)
   if (cfg.adsterra && cfg.adsterra.enabled && cfg.adsterra.nativeBannerScript && cfg.adsterra.nativeBannerContainerId) {
-    const target = document.querySelector('.ad-slot[data-ad-slot="inArticleMid"]');
+    let target = document.querySelector('.ad-slot[data-ad-slot="inArticleMid"]');
+    if (!target || target.classList.contains('ad-active')) {
+      const mainEl = document.querySelector('main');
+      if (mainEl) {
+        target = document.createElement('div');
+        target.className = 'ad-slot';
+        target.setAttribute('data-ad-slot', 'adsterraNative');
+        mainEl.appendChild(target);
+      }
+    }
     if (target && !target.classList.contains('ad-active')) {
       target.classList.add('ad-active');
       target.innerHTML = `<span class="ad-label">Sponsored</span><div id="${cfg.adsterra.nativeBannerContainerId}"></div>`;
