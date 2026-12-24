@@ -730,6 +730,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
   <meta property="og:type" content="article" />
   <meta property="og:url" content="{canonical}" />
   <meta property="og:image" content="{site_url}/images/{slug}.{og_img_ext}" />
+  <link rel="icon" type="image/svg+xml" href="../images/kjh-logo.svg" />
   <link rel="stylesheet" href="../css/style.css?v=20261228" />
   <script type="application/ld+json">{ld_json}</script>
 </head>
@@ -737,6 +738,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="../index.html" aria-label="Karnataka Jobs Hub - ಉದ್ಯೋಗ ಕೇಂದ್ರ">
+        <img class="brand-emblem" src="../images/kjh-logo.svg" alt="Karnataka Jobs Hub logo" width="34" height="34" />
         <span class="brand-static">Karnataka</span>
         <span class="studio-scroller" aria-hidden="true">
           <span class="studio-track">
