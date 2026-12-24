@@ -43,14 +43,178 @@ except ImportError:
     BeautifulSoup = None
 
 
+def decode_google_news_url(gnews_url: str) -> str:
+    """
+    Pure-Python decoder for Google News RSS article redirect URLs
+    (news.google.com/rss/articles/<id>) using the public batchexecute endpoint.
+    Returns the original publisher URL if decoded, otherwise returns gnews_url.
+    """
+    if not gnews_url or "news.google.com" not in gnews_url or requests is None:
+        return gnews_url
+    try:
+        parsed = urlparse(gnews_url)
+        parts = [p for p in parsed.path.split("/") if p]
+        if "articles" not in parts:
+            return gnews_url
+        article_id = parts[-1].split("?")[0]
+        page_url = f"https://news.google.com/articles/{article_id}"
+        headers = {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+            )
+        }
+        r1 = requests.get(page_url, headers=headers, timeout=10)
+        if not r1.ok:
+            return gnews_url
+        sg_m = re.search(r'data-n-a-sg="([^"]+)"', r1.text)
+        ts_m = re.search(r'data-n-a-ts="([^"]+)"', r1.text)
+        if not (sg_m and ts_m):
+            return gnews_url
+        sg, ts = sg_m.group(1), ts_m.group(1)
+        payload = [
+            "Fbv4je",
+            f'["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],"{article_id}",{ts},"{sg}"]',
+        ]
+        r2 = requests.post(
+            "https://news.google.com/_/DotsSplashUi/data/batchexecute",
+            headers={**headers, "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+            data={"f.req": json.dumps([[payload]])},
+            timeout=10,
+        )
+        if not r2.ok:
+            return gnews_url
+        body = r2.text.split("\n\n", 1)[-1]
+        data = json.loads(body)
+        inner = json.loads(data[0][2])
+        decoded = inner[1]
+        if isinstance(decoded, str) and decoded.startswith(("http://", "https://")) and "news.google.com" not in decoded:
+            return decoded
+    except Exception:
+        return gnews_url
+    return gnews_url
+
+
+OFFICIAL_PDF_PAGES = [
+    ("KEA", "Karnataka Examinations Authority (KEA)", "Karnataka", "https://cetonline.karnataka.gov.in/kea/"),
+    ("KPSC", "Karnataka Public Service Commission (KPSC)", "Karnataka", "https://kpsc.kar.nic.in/"),
+    ("Police", "Karnataka State Police (KSP)", "Karnataka", "https://recruitment.ksp.gov.in/"),
+    ("Teacher", "Department of School Education, Karnataka", "Karnataka", "https://schooleducation.karnataka.gov.in/"),
+    ("Karnataka Jobs", "Karnataka Forest Department", "Karnataka", "https://aranya.gov.in/"),
+    ("Karnataka Jobs", "High Court of Karnataka", "Karnataka", "https://karnatakajudiciary.kar.nic.in/"),
+    ("Railway", "Railway Recruitment Board (RRB Bengaluru)", "All India", "https://www.rrbbnc.gov.in/"),
+]
+
+
+def fetch_official_pdf_jobs(existing_slugs: set[str], existing_pdfs: set[str], max_per_site: int = 4) -> list[dict[str, Any]]:
+    """
+    Directly scans official Karnataka & Central govt recruitment portals for
+    genuine direct `.pdf` notification links so clicking Open/Download PDF
+    opens the real government PDF immediately.
+    """
+    found: list[dict[str, Any]] = []
+    if requests is None or BeautifulSoup is None:
+        return found
+
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+        )
+    }
+    good_words = (
+        "notification", "recruit", "vacancy", "advt", "advertisement", "kset", "kas",
+        "fda", "sda", "ao", "aao", "je", "psi", "constable", "teacher", "gpstr", "hstr",
+        "forest", "admit", "hall ticket", "result", "merit", "selection", "cutoff", "cut off",
+        "answer key", "key answer", "syllabus", "exam", "corrigendum", "provisional", "final list",
+    )
+    skip_words = ("tender", "budget", "rti", "annual report", "circular", "holiday", "privacy", "sitemap", "help")
+    today = dt.date.today().isoformat()
+
+    for default_cat, org, state, page_url in OFFICIAL_PDF_PAGES:
+        try:
+            resp = requests.get(page_url, headers=headers, timeout=12, allow_redirects=True)
+            if not resp.ok or "text/html" not in resp.headers.get("Content-Type", "").lower():
+                continue
+            soup = BeautifulSoup(resp.text[:500000], "html.parser")
+            site_count = 0
+            for a in soup.find_all("a", href=True):
+                if site_count >= max_per_site:
+                    break
+                href = urljoin(resp.url or page_url, a["href"].strip())
+                if not href.startswith(("http://", "https://")):
+                    continue
+                if not urlparse(href).path.lower().endswith(".pdf"):
+                    continue
+                if href in existing_pdfs:
+                    continue
+                text = re.sub(r"\s+", " ", a.get_text(" ", strip=True) or "").strip()
+                if len(text) < 10:
+                    continue
+                combo = f"{text} {urlparse(href).path}".lower()
+                if any(sw in combo for sw in skip_words):
+                    continue
+                if not any(gw in combo for gw in good_words):
+                    continue
+
+                title = f"{text[:120]}"
+                if org.split("(")[0].strip().lower() not in title.lower():
+                    short_org = re.search(r"\(([^)]+)\)", org)
+                    prefix = short_org.group(1) if short_org else org.split(",")[0]
+                    title = f"{prefix}: {title}"
+                slug = slugify(title)
+                if slug in existing_slugs:
+                    continue
+
+                cat = infer_category(title, default_cat)
+                edu = infer_education(title)
+                summary = (
+                    f"Direct official PDF notification published by {org} regarding {title}. "
+                    f"Click Open / Download PDF below to view the original government notification directly."
+                )
+                found.append({
+                    "id": slug,
+                    "slug": slug,
+                    "title": title,
+                    "organization": org,
+                    "category": cat,
+                    "state": state,
+                    "education": edu,
+                    "vacancies": "See Official PDF",
+                    "posted_date": today,
+                    "last_date": "See Official PDF",
+                    "summary": summary,
+                    "official_url": page_url,
+                    "notification_pdf_url": href,
+                    "apply_url": page_url,
+                    "is_new": True,
+                    "is_upcoming": infer_is_upcoming(title, summary),
+                    "pdf_v2_checked": True,
+                    "source": f"{org} (Direct PDF)",
+                })
+                existing_slugs.add(slug)
+                existing_pdfs.add(href)
+                site_count += 1
+        except Exception as exc:
+            print(f"[WARN] Official PDF scan failed for {page_url}: {exc}", file=sys.stderr)
+            continue
+    return found
+
+
 def extract_pdf_and_official_links(article_url: str, fallback_portal: str = "") -> dict[str, str]:
     """
-    Safely inspects an article URL (and follows redirects) to grab any REAL direct
-    notification `.pdf` link and official `.gov.in`/`.nic.in`/board portal link.
+    Safely inspects an article URL (decoding Google News RSS redirects first)
+    to grab any REAL direct notification `.pdf` link and official `.gov.in`/`.nic.in`/board portal link.
     Never fabricates URLs; returns empty strings if none are found.
     """
-    result = {"notification_pdf_url": "", "apply_url": ""}
+    result = {"notification_pdf_url": "", "apply_url": "", "decoded_url": ""}
     if not article_url or article_url == "#" or requests is None or BeautifulSoup is None:
+        return result
+
+    target_url = decode_google_news_url(article_url) if "news.google.com" in article_url else article_url
+    if target_url != article_url:
+        result["decoded_url"] = target_url
+    if "news.google.com" in target_url:
         return result
 
     browser_headers = {
@@ -60,10 +224,10 @@ def extract_pdf_and_official_links(article_url: str, fallback_portal: str = "") 
         )
     }
     try:
-        resp = requests.get(article_url, headers=browser_headers, timeout=8, allow_redirects=True)
+        resp = requests.get(target_url, headers=browser_headers, timeout=10, allow_redirects=True)
         if not resp.ok:
             return result
-        final_url = resp.url or article_url
+        final_url = resp.url or target_url
         # If the link itself is already a direct PDF
         if final_url.lower().split("?")[0].endswith(".pdf") or "application/pdf" in resp.headers.get("Content-Type", "").lower():
             result["notification_pdf_url"] = final_url
@@ -132,21 +296,43 @@ def slugify(text: str, max_len: int = 70) -> str:
     return (text[:max_len].rstrip("-")) or "job-notification"
 
 
-def infer_is_upcoming(title: str, summary: str = "", vacancies: str = "", last_date: str = "") -> bool:
-    hay = f"{title} {summary} {vacancies} {last_date}".lower()
-    return any(
-        k in hay
-        for k in ("upcoming", "expected soon", "notification soon", "tentative", "shortly", "to be released", "soon")
+def infer_is_upcoming(title: str, summary: str = "", vacancies: str = "", last_date: str = "", category: str = "") -> bool:
+    """
+    True ONLY for future / not-yet-released notifications.
+    Once a notification is officially out/released/open for application, it is
+    automatically removed from Upcoming Jobs (while staying normally in All Jobs
+    and its department category).
+    """
+    if category in ("Results", "Admit Card", "Answer Key", "Syllabus"):
+        return False
+    t = title.lower()
+    already_released_or_non_upcoming = (
+        "notification out", "notification released", "released for", "out for",
+        "apply online", "registration open", "link active", "apply before",
+        "closes today", "last chance", "last date", "ends today", "extended",
+        "result", "merit list", "cutoff", "cut off", "score card", "scorecard",
+        "answer key", "admit card", "hall ticket", "call letter", "city intimation",
+        "scam", "protest", "strike", "controversy", "resign", "passing",
     )
+    if any(b in t for b in already_released_or_non_upcoming):
+        return False
+    upcoming_signals = (
+        "upcoming", "expected", "notification soon", "soon?", "to be released",
+        "to be announced", "shortly", "approved", "plans to", "aims to",
+        "fast-track", "may release", "likely to", "next month", "tentative",
+        "activates", "short notice soon", "calendar",
+    )
+    hay = f"{title} {vacancies} {last_date}".lower()
+    return any(k in hay for k in upcoming_signals)
 
 
 def infer_category(title: str, default_cat: str) -> str:
     t = title.lower()
-    if any(k in t for k in ("admit card", "hall ticket", "call letter")):
+    if any(k in t for k in ("admit card", "hall ticket", "call letter", "city intimation")):
         return "Admit Card"
-    if any(k in t for k in ("result", "merit list", "cutoff", "cut off")):
+    if any(k in t for k in ("result", "merit list", "selection list", "score card", "scorecard", "cutoff", "cut off")):
         return "Results"
-    if any(k in t for k in ("answer key", "key answer")):
+    if any(k in t for k in ("answer key", "key answer", "response sheet")):
         return "Answer Key"
     if "syllabus" in t or "exam pattern" in t:
         return "Syllabus"
@@ -443,12 +629,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
     link_esc = html.escape(portal_url)
     apply_esc = html.escape(apply_url)
     pdf_esc = html.escape(pdf_url)
-    news_source_row = (
-        f'\n            <tr>\n              <td><strong>Reference News Article</strong></td>\n'
-        f'              <td><a class="link-pill link-pill-blue" href="{html.escape(raw_official)}" target="_blank" rel="noopener noreferrer nofollow">Read Source Report</a></td>\n            </tr>'
-        if (is_news_redirect and raw_official and raw_official != "#")
-        else ""
-    )
+    news_source_row = ""
     slug = job["slug"]
     canonical = f"{site_url}/jobs/{slug}.html"
     og_img_ext = "png" if (IMAGES_DIR / f"{slug}.png").exists() else "svg"
@@ -474,8 +655,25 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         for cat_lbl, fee_val in fees_list
     )
 
-    pdf_row_label = "Official Notification PDF" if has_direct_pdf else "Official Notification Portal"
-    pdf_btn_label = "Open / Download PDF" if has_direct_pdf else "Open Official Portal"
+    notification_pdf_row = (
+        f'\n            <tr>\n              <td><strong>Official Notification</strong></td>\n'
+        f'              <td><a class="link-pill link-pill-red" href="{pdf_esc}" target="_blank" rel="noopener noreferrer nofollow">Notification PDF</a></td>\n            </tr>'
+        if has_direct_pdf
+        else ""
+    )
+    cat_low = job.get("category", "").lower()
+    if cat_low == "admit card":
+        primary_action_label = "Download Admit Card"
+        primary_btn_text = "Download Admit Card &rarr;"
+    elif cat_low == "results":
+        primary_action_label = "Check Result / Merit List"
+        primary_btn_text = "Check Result &rarr;"
+    elif cat_low == "answer key":
+        primary_action_label = "Download Answer Key"
+        primary_btn_text = "Check Answer Key &rarr;"
+    else:
+        primary_action_label = "Apply Online"
+        primary_btn_text = "Click Here &rarr;"
 
     ld_json = json.dumps(
         {
@@ -617,13 +815,9 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
           </thead>
           <tbody>
             <tr>
-              <td><strong>Apply Online</strong></td>
-              <td><a class="link-pill link-pill-blue" href="{apply_esc}" target="_blank" rel="noopener noreferrer nofollow">Click Here &rarr;</a></td>
-            </tr>
-            <tr>
-              <td><strong>{pdf_row_label}</strong></td>
-              <td><a class="link-pill link-pill-red" href="{pdf_esc}" target="_blank" rel="noopener noreferrer nofollow">{pdf_btn_label}</a></td>
-            </tr>
+              <td><strong>{primary_action_label}</strong></td>
+              <td><a class="link-pill link-pill-blue" href="{apply_esc}" target="_blank" rel="noopener noreferrer nofollow">{primary_btn_text}</a></td>
+            </tr>{notification_pdf_row}
             <tr>
               <td><strong>Official Website</strong></td>
               <td><a class="link-pill link-pill-green" href="{link_esc}" target="_blank" rel="noopener noreferrer nofollow">Visit Official Site</a></td>
@@ -834,12 +1028,34 @@ def main() -> int:
     new_count = 0
 
     if feedparser is not None and requests is not None:
+        # 1. Direct official Karnataka & Central govt PDF notification scan
+        existing_pdfs = {
+            (j.get("notification_pdf_url") or "").strip()
+            for j in existing_jobs
+            if (j.get("notification_pdf_url") or "").strip()
+        }
+        official_pdf_jobs = fetch_official_pdf_jobs(seen_slugs, existing_pdfs, max_per_site=4)
+        for job in official_pdf_jobs:
+            IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+            png_file = IMAGES_DIR / f"{job['slug']}.png"
+            has_png = generate_banner_png(job, png_file)
+            existing_jobs.insert(0, job)
+            seen_titles.add(job["title"].lower())
+            post_to_telegram(job, site_url, png_file if has_png else None)
+            new_count += 1
+        if official_pdf_jobs:
+            print(f"[INFO] Added {len(official_pdf_jobs)} direct official .gov.in PDF notifications.")
+
+        # 2. RSS feeds (with Google News URL decoding for direct PDF discovery)
         headers = {"User-Agent": "KarnatakaJobsHubBot/1.0 (+https://karnatakajobshub.pages.dev/)"}
         for feed in sources.get("feeds", []):
             url = feed["url"]
             try:
-                time.sleep(0.8)
+                time.sleep(1.4)
                 resp = requests.get(url, timeout=20, headers=headers)
+                if resp.status_code == 429:
+                    time.sleep(4)
+                    resp = requests.get(url, timeout=20, headers=headers)
                 resp.raise_for_status()
                 parsed = feedparser.parse(resp.content)
             except Exception as exc:
@@ -885,7 +1101,7 @@ def main() -> int:
                     "summary": summary,
                     "official_url": link,
                     "is_new": True,
-                    "is_upcoming": infer_is_upcoming(title, summary) or cat == "Upcoming Jobs",
+                    "is_upcoming": infer_is_upcoming(title, summary, "", "", cat) or cat == "Upcoming Jobs",
                     "source": feed.get("name", "Official Feed"),
                 }
                 extracted = extract_pdf_and_official_links(link)
@@ -893,7 +1109,9 @@ def main() -> int:
                     job["notification_pdf_url"] = extracted["notification_pdf_url"]
                 if extracted["apply_url"]:
                     job["apply_url"] = extracted["apply_url"]
-                job["pdf_checked"] = True
+                if extracted.get("decoded_url"):
+                    job["source_article_url"] = extracted["decoded_url"]
+                job["pdf_v2_checked"] = True
                 IMAGES_DIR.mkdir(parents=True, exist_ok=True)
                 png_file = IMAGES_DIR / f"{slug}.png"
                 has_png = generate_banner_png(job, png_file)
@@ -903,29 +1121,33 @@ def main() -> int:
                 post_to_telegram(job, site_url, png_file if has_png else None)
                 new_count += 1
 
-        # Backfill real direct PDF / official links for up to 25 recent unchecked existing jobs per run
+        # Backfill real direct PDF / official links for up to 30 recent unchecked existing jobs per run
         backfilled = 0
         pdfs_found = 0
+        decoded_ok = 0
         for job in existing_jobs:
-            if backfilled >= 25:
+            if backfilled >= 30:
                 break
-            if job.get("pdf_checked") or (job.get("notification_pdf_url", "").lower().split("?")[0].endswith(".pdf")):
+            if job.get("pdf_v2_checked") or (job.get("notification_pdf_url", "").lower().split("?")[0].endswith(".pdf")):
                 continue
-            src_url = job.get("official_url", "")
+            src_url = job.get("source_article_url") or job.get("official_url", "")
             if not src_url or src_url == "#":
-                job["pdf_checked"] = True
+                job["pdf_v2_checked"] = True
                 continue
             extracted = extract_pdf_and_official_links(src_url)
+            if extracted.get("decoded_url"):
+                job["source_article_url"] = extracted["decoded_url"]
+                decoded_ok += 1
             if extracted["notification_pdf_url"]:
                 job["notification_pdf_url"] = extracted["notification_pdf_url"]
                 pdfs_found += 1
             if extracted["apply_url"] and not job.get("apply_url"):
                 job["apply_url"] = extracted["apply_url"]
-            job["pdf_checked"] = True
+            job["pdf_v2_checked"] = True
             backfilled += 1
-            time.sleep(0.3)
+            time.sleep(0.4)
         if backfilled:
-            print(f"[INFO] Backfilled {backfilled} existing jobs for direct PDF/official links (found {pdfs_found} direct PDFs).")
+            print(f"[INFO] Backfilled {backfilled} jobs (decoded {decoded_ok} Google News URLs, found {pdfs_found} direct PDFs).")
     else:
         print("[INFO] feedparser/requests not installed; regenerating HTML pages & sitemap only.")
 
@@ -936,13 +1158,13 @@ def main() -> int:
     JOBS_DIR.mkdir(parents=True, exist_ok=True)
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     for job in existing_jobs:
-        if "is_upcoming" not in job:
-            job["is_upcoming"] = infer_is_upcoming(
-                job.get("title", ""),
-                job.get("summary", ""),
-                str(job.get("vacancies", "")),
-                str(job.get("last_date", "")),
-            ) or job.get("category") == "Upcoming Jobs"
+        job["is_upcoming"] = infer_is_upcoming(
+            job.get("title", ""),
+            job.get("summary", ""),
+            str(job.get("vacancies", "")),
+            str(job.get("last_date", "")),
+            str(job.get("category", "")),
+        ) or (job.get("category") == "Upcoming Jobs" and not any(b in job.get("title", "").lower() for b in ("result", "admit card", "answer key", "closes today", "last chance")))
         png_file = IMAGES_DIR / f"{job['slug']}.png"
         if not png_file.exists():
             generate_banner_png(job, png_file)

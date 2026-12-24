@@ -37,10 +37,13 @@
     }
 
     const isUpcoming = (j) => {
+      const catLow = String(j.category || '').toLowerCase();
+      if (['results', 'admit card', 'answer key', 'syllabus'].includes(catLow)) return false;
+      const tLow = String(j.title || '').toLowerCase();
+      if (/(notification out|notification released|released for|out for|apply online|registration open|link active|apply before|closes today|last chance|last date|ends today|extended|result|merit list|score ?card|cutoff|cut off|answer key|admit card|hall ticket|call letter|city intimation|scam|protest|strike|controversy|resign)/.test(tLow)) return false;
       if (j.is_upcoming === true) return true;
-      if (String(j.category || '').toLowerCase() === 'upcoming jobs') return true;
-      const hay = `${j.title || ''} ${j.vacancies || ''} ${j.last_date || ''} ${j.summary || ''}`.toLowerCase();
-      return /(upcoming|expected soon|notification soon|tentative|shortly)/.test(hay);
+      const hay = `${j.title || ''} ${j.vacancies || ''} ${j.last_date || ''}`.toLowerCase();
+      return /(upcoming|expected|notification soon|soon\?|to be released|to be announced|shortly|approved|plans to|aims to|fast-track|may release|likely to|next month|tentative|activates)/.test(hay);
     };
 
     const filtered = jobs.filter((j) => {
@@ -50,6 +53,10 @@
         const hay = `${j.title || ''} ${j.organization || ''} ${j.category || ''} ${j.source || ''}`.toLowerCase();
         if (cLow === 'upcoming jobs' || cLow === 'upcoming') {
           if (!isUpcoming(j)) return false;
+        } else if (cLow === 'admit card') {
+          if (!(catStr === 'admit card' || /(admit card|hall ticket|call letter|city intimation)/.test(hay))) return false;
+        } else if (cLow === 'results') {
+          if (!(catStr === 'results' || /(result|merit list|selection list|score ?card|cutoff|cut off)/.test(hay))) return false;
         } else if (cLow === 'karnataka jobs') {
           if (j.state !== 'Karnataka' && !['KPSC', 'KEA', 'Teacher', 'Police', 'Upcoming Jobs'].includes(j.category)) return false;
         } else if (cLow === 'kea') {
