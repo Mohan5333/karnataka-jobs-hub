@@ -242,7 +242,7 @@ def extract_pdf_and_official_links(article_url: str, fallback_portal: str = "") 
             "bhel.in", "isro.gov.in", "drdo.gov.in", "ksrtc.in", "bmrc.co.in",
             "rrbbnc.gov.in", "rrchubli.in", "kmfnandini.coop",
         )
-        skip_words = ("privacy", "terms", "cookie", "epaper", "brochure", "annual-report", "annual_report", "calendar", "newsletter")
+        skip_words = ("privacy", "terms", "cookie", "epaper", "brochure", "annual-report", "annual_report", "calendar", "newsletter", "gstin", "gst-", "policy", "compliance", "disclaimer", "tariff", "rate-card", "ratecard", "advertisement/gst", "nseindia.com/corporate", "bseindia.com")
         good_pdf_words = ("notification", "advt", "advertisement", "recruit", "vacancy", "corrigendum", "notice", "result", "merit", "syllabus", "admit", "hall", "cen", "kpsc", "kea", "ksp")
 
         for a in soup.find_all("a", href=True):
