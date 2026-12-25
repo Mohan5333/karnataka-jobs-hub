@@ -29,7 +29,7 @@
       el.innerHTML = `
         <span class="ad-label">Advertisement</span>
         <ins class="adsbygoogle"
-             style="display:block${isInArticle ? ';text-align:center;' : ''}"
+             style="display:block;max-width:100%;overflow:hidden${isInArticle ? ';text-align:center;' : ''}"
              data-ad-client="${cfg.adsense.clientId}"
              data-ad-slot="${slotId}"
              ${formatAttrs}></ins>
@@ -37,8 +37,15 @@
       try {
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       } catch (e) {
-        // Ignore offline/blocked preview errors
+        el.style.display = 'none';
       }
+      // Collapse empty/unfilled slot after AdSense responds so zero dark blank boxes remain
+      setTimeout(() => {
+        const ins = el.querySelector('ins.adsbygoogle');
+        if (ins && (ins.getAttribute('data-ad-status') === 'unfilled' || ins.clientHeight === 0)) {
+          el.style.display = 'none';
+        }
+      }, 3500);
     });
   }
 

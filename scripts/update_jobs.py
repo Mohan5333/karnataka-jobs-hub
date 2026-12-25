@@ -732,7 +732,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
   <meta property="og:image" content="{site_url}/images/{slug}.{og_img_ext}" />
   <link rel="icon" type="image/png" href="../images/kjh-icon.png" />
   <link rel="apple-touch-icon" href="../images/kjh-icon.png" />
-  <link rel="stylesheet" href="../css/style.css?v=20261229" />
+  <link rel="stylesheet" href="../css/style.css?v=20261230" />
   <script type="application/ld+json">{ld_json}</script>
 </head>
 <body>
@@ -977,7 +977,7 @@ def post_to_telegram(job: dict[str, Any], site_url: str, png_path: Path | None =
     if not bot_token or not chat_id or requests is None:
         return
 
-    article_url = f"{site_url}/jobs/{job['slug']}.html"
+    article_url = f"{site_url}/jobs/{job['slug']}"
     caption = (
         f"🆕 <b>{html.escape(job['title'])}</b>\n\n"
         f"🏢 {html.escape(job.get('organization', 'Govt Board'))}\n"
