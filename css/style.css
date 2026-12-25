@@ -679,9 +679,9 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
   margin-top: 16px;
 }
 
-/* Ad slots (auto-collapsed when disabled or unfilled; strictly contained to prevent overlap) */
+/* Ad slots: completely hidden until an ad actually renders content (no empty boxes/labels) */
 .ad-slot {
-  margin: 12px 0;
+  margin: 0;
   text-align: center;
   min-height: 0;
   max-width: 100%;
@@ -690,24 +690,26 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
   position: relative;
   z-index: 1;
 }
-.ad-slot.ad-active {
-  padding: 6px;
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  border-radius: 6px;
+.ad-slot.ad-filled {
+  margin: 12px 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
-.ad-slot ins.adsbygoogle {
-  display: block;
-  max-width: 100% !important;
-  overflow: hidden !important;
-  background: transparent !important;
-}
+.ad-slot.ad-unfilled,
+.ad-slot:empty,
 .ad-slot ins.adsbygoogle[data-ad-status="unfilled"],
 .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
   display: none !important;
   padding: 0 !important;
   border: 0 !important;
   margin: 0 !important;
+}
+.ad-slot ins.adsbygoogle {
+  display: block;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  background: transparent !important;
 }
 .ad-slot iframe,
 .ad-slot img {
@@ -725,12 +727,15 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
   overflow: hidden;
 }
 .ad-label {
-  display: block;
+  display: none;
   font-size: 0.65rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #94a3b8;
   margin-bottom: 4px;
+}
+.ad-slot.ad-filled > .ad-label {
+  display: block;
 }
 
 /* Footer */

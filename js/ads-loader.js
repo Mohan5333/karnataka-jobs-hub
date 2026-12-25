@@ -1,8 +1,75 @@
 // Multi-network ad loader for Karnataka Jobs Hub.
-// Safely reads window.ADS_CONFIG and only injects networks that are enabled with real IDs.
+// Safely reads window.ADS_CONFIG and only displays ad slots when real ad creative renders.
+// Unfilled or blocked slots stay completely collapsed (no empty boxes or stray labels).
 (function () {
   const cfg = window.ADS_CONFIG;
   if (!cfg) return;
+
+  function hasVisibleCreative(el) {
+    const ins = el.querySelector('ins.adsbygoogle');
+    if (ins) {
+      const status = ins.getAttribute('data-ad-status');
+      if (status === 'unfilled') return 'unfilled';
+      if (status === 'filled' && ins.offsetHeight > 20) return 'filled';
+    }
+    const nodes = el.querySelectorAll('iframe, img, a > img, div[id^="container-"] > *');
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE') continue;
+      if (n.offsetHeight >= 24 && n.offsetWidth >= 24) return 'filled';
+    }
+    return 'pending';
+  }
+
+  function watchSlot(el, timeoutMs) {
+    const update = () => {
+      const state = hasVisibleCreative(el);
+      if (state === 'filled') {
+        el.classList.add('ad-filled');
+        el.classList.remove('ad-unfilled');
+        return true;
+      }
+      if (state === 'unfilled') {
+        el.classList.remove('ad-filled');
+        el.classList.add('ad-unfilled');
+        return true;
+      }
+      return false;
+    };
+
+    if (update()) return;
+
+    const observer = new MutationObserver(() => {
+      if (update()) {
+        observer.disconnect();
+        clearInterval(poller);
+        clearTimeout(timer);
+      }
+    });
+    observer.observe(el, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-ad-status', 'style', 'height']
+    });
+
+    const poller = setInterval(() => {
+      if (update()) {
+        observer.disconnect();
+        clearInterval(poller);
+        clearTimeout(timer);
+      }
+    }, 500);
+
+    const timer = setTimeout(() => {
+      observer.disconnect();
+      clearInterval(poller);
+      if (hasVisibleCreative(el) !== 'filled') {
+        el.classList.remove('ad-filled');
+        el.classList.add('ad-unfilled');
+      }
+    }, timeoutMs);
+  }
 
   const slots = document.querySelectorAll('.ad-slot[data-ad-slot]');
 
@@ -37,15 +104,10 @@
       try {
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       } catch (e) {
-        el.style.display = 'none';
+        el.classList.add('ad-unfilled');
+        return;
       }
-      // Collapse empty/unfilled slot after AdSense responds so zero dark blank boxes remain
-      setTimeout(() => {
-        const ins = el.querySelector('ins.adsbygoogle');
-        if (ins && (ins.getAttribute('data-ad-status') === 'unfilled' || ins.clientHeight === 0)) {
-          el.style.display = 'none';
-        }
-      }, 3500);
+      watchSlot(el, 6000);
     });
   }
 
@@ -58,7 +120,12 @@
         target = document.createElement('div');
         target.className = 'ad-slot';
         target.setAttribute('data-ad-slot', 'adsterraNative');
-        mainEl.appendChild(target);
+        const footerSlot = mainEl.querySelector('.ad-slot[data-ad-slot="footerBanner"]');
+        if (footerSlot && footerSlot.parentNode === mainEl) {
+          mainEl.insertBefore(target, footerSlot);
+        } else {
+          mainEl.appendChild(target);
+        }
       }
     }
     if (target && !target.classList.contains('ad-active')) {
@@ -68,7 +135,12 @@
       s.async = true;
       s.setAttribute('data-cfasync', 'false');
       s.src = cfg.adsterra.nativeBannerScript;
+      s.onerror = () => {
+        target.classList.remove('ad-filled');
+        target.classList.add('ad-unfilled');
+      };
       target.appendChild(s);
+      watchSlot(target, 8000);
     }
   }
 
@@ -88,6 +160,7 @@
       s.async = true;
       s.src = `https://contextual.media.net/dmedianet.js?cid=${encodeURIComponent(cfg.medianet.cid)}`;
       document.head.appendChild(s);
+      watchSlot(target, 6000);
     }
   }
 

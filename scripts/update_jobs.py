@@ -732,7 +732,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
   <meta property="og:image" content="{site_url}/images/{slug}.{og_img_ext}" />
   <link rel="icon" type="image/png" href="../images/kjh-icon.png" />
   <link rel="apple-touch-icon" href="../images/kjh-icon.png" />
-  <link rel="stylesheet" href="../css/style.css?v=20261230" />
+  <link rel="stylesheet" href="../css/style.css?v=20261231" />
   <script type="application/ld+json">{ld_json}</script>
 </head>
 <body>
@@ -907,8 +907,8 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
     </div>
   </footer>
 
-  <script src="../js/ads-config.js"></script>
-  <script src="../js/ads-loader.js"></script>
+  <script src="../js/ads-config.js?v=20261231"></script>
+  <script src="../js/ads-loader.js?v=20261231"></script>
 </body>
 </html>
 """
