@@ -764,7 +764,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
   <meta name="twitter:image" content="{img_url}" />
   <link rel="icon" type="image/png" href="../images/kjh-icon.png" />
   <link rel="apple-touch-icon" href="../images/kjh-icon.png" />
-  <link rel="stylesheet" href="../css/style.css?v=20261231" />
+  <link rel="stylesheet" href="../css/style.css?v=20261231b" />
   <script type="application/ld+json">{ld_json}</script>
 </head>
 <body>
@@ -792,6 +792,9 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         <a href="../category.html?cat=Admit+Card">Admit Card</a>
         <a href="../category.html?cat=Results">Results</a>
         <a href="../category.html?cat=Upcoming+Jobs">Upcoming Jobs</a>
+        <a href="../daily-quiz.html">Daily Quiz</a>
+        <a href="../mock-tests.html">Mock Tests</a>
+        <a href="../current-affairs.html">Current Affairs</a>
       </nav>
     </div>
   </header>
@@ -939,8 +942,8 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
     </div>
   </footer>
 
-  <script src="../js/ads-config.js?v=20261231"></script>
-  <script src="../js/ads-loader.js?v=20261231"></script>
+  <script src="../js/ads-config.js?v=20261231b"></script>
+  <script src="../js/ads-loader.js?v=20261231b"></script>
 </body>
 </html>
 """
@@ -1052,6 +1055,9 @@ def rebuild_sitemap(jobs: list[dict[str, Any]], site_url: str) -> None:
     static_pages = [
         f"{site_url}/",
         f"{site_url}/category.html",
+        f"{site_url}/daily-quiz.html",
+        f"{site_url}/mock-tests.html",
+        f"{site_url}/current-affairs.html",
         f"{site_url}/about.html",
         f"{site_url}/contact.html",
         f"{site_url}/privacy.html",

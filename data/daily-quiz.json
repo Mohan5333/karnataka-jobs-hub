@@ -1,0 +1,85 @@
+{
+  "updated": "2026-12-25",
+  "sets": [
+    {
+      "id": "ca-2026-12-25",
+      "date": "2026-12-25",
+      "title": "Daily Current Affairs & Karnataka GK Quiz — 25 Dec 2026",
+      "title_kn": "ದೈನಂದಿನ ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು ಮತ್ತು ಕರ್ನಾಟಕ ಸಾಮಾನ್ಯ ಜ್ಞಾನ ರಸಪ್ರಶ್ನೆ",
+      "category": "Daily Quiz",
+      "duration_minutes": 10,
+      "questions": [
+        {
+          "q": "Which constitutional body conducts recruitment for Group A and B civil service posts (including KAS) in Karnataka?",
+          "q_kn": "ಕರ್ನಾಟಕದಲ್ಲಿ ಗ್ರೂಪ್ ಎ ಮತ್ತು ಬಿ ಸಿವಿಲ್ ಸೇವೆಗಳ (KAS ಸೇರಿದಂತೆ) ನೇಮಕಾತಿಯನ್ನು ಯಾವ ಸಂವಿಧಾನಿಕ ಸಂಸ್ಥೆ ನಡೆಸುತ್ತದೆ?",
+          "options": ["KEA", "KPSC", "KSP", "UPSC"],
+          "answer": 1,
+          "explanation": "The Karnataka Public Service Commission (KPSC) is constituted under Article 315 of the Constitution of India to conduct state civil service recruitments."
+        },
+        {
+          "q": "What is the official administrative capital of Karnataka?",
+          "q_kn": "ಕರ್ನಾಟಕದ ಅಧಿಕೃತ ರಾಜಧಾನಿ ಯಾವುದು?",
+          "options": ["Mysuru", "Hubballi-Dharwad", "Bengaluru", "Belagavi"],
+          "answer": 2,
+          "explanation": "Bengaluru is the capital of Karnataka, while Suvarna Vidhana Soudha in Belagavi hosts the winter session of the state legislature."
+        },
+        {
+          "q": "Which river is known as the 'Dakshina Ganga' (Ganga of the South)?",
+          "q_kn": "ಯಾವ ನದಿಯನ್ನು 'ದಕ್ಷಿಣ ಗಂಗಾ' ಎಂದು ಕರೆಯಲಾಗುತ್ತದೆ?",
+          "options": ["Krishna", "Tungabhadra", "Godavari", "Sharavathi"],
+          "answer": 2,
+          "explanation": "Godavari is widely referred to as Dakshina Ganga (and Vriddha Ganga) due to its large basin and cultural significance in peninsular India."
+        },
+        {
+          "q": "Under which Article of the Indian Constitution is the Right to Equality before the Law guaranteed?",
+          "q_kn": "ಭಾರತದ ಸಂವಿಧಾನದ ಯಾವ ವಿಧಿಯು ಕಾನೂನಿನ ಮುಂದೆ ಸಮಾನತೆಯ ಹಕ್ಕನ್ನು ಖಾತರಿಪಡಿಸುತ್ತದೆ?",
+          "options": ["Article 14", "Article 19", "Article 21", "Article 32"],
+          "answer": 0,
+          "explanation": "Article 14 guarantees equality before the law and equal protection of the laws within the territory of India."
+        },
+        {
+          "q": "Jog Falls, one of India's highest plunge waterfalls, is formed by which river in Shivamogga district?",
+          "q_kn": "ಶಿವಮೊಗ್ಗ ಜಿಲ್ಲೆಯಲ್ಲಿರುವ ಜೋಗ ಜಲಪಾತವು ಯಾವ ನದಿಯಿಂದ ಉಂಟಾಗಿದೆ?",
+          "options": ["Kali", "Netravathi", "Sharavathi", "Kaveri"],
+          "answer": 2,
+          "explanation": "Jog Falls (Gerosoppa Falls) is formed by the Sharavathi River in Sagar taluk, Shivamogga district, Karnataka."
+        },
+        {
+          "q": "If a train travels 180 km in 3 hours, what is its average speed?",
+          "q_kn": "ಒಂದು ರೈಲು 3 ಗಂಟೆಗಳಲ್ಲಿ 180 ಕಿ.ಮೀ. ಪ್ರಯಾಣಿಸಿದರೆ, ಅದರ ಸರಾಸರಿ ವೇಗ ಎಷ್ಟು?",
+          "options": ["45 km/h", "50 km/h", "60 km/h", "75 km/h"],
+          "answer": 2,
+          "explanation": "Speed = Distance / Time = 180 / 3 = 60 km/h."
+        },
+        {
+          "q": "Which headquarters of the Indian Railways is located in Hubballi, Karnataka?",
+          "q_kn": "ಕರ್ನಾಟಕದ ಹುಬ್ಬಳ್ಳಿಯಲ್ಲಿ ಭಾರತೀಯ ರೈಲ್ವೆಯ ಯಾವ ವಲಯದ ಕೇಂದ್ರ ಕಚೇರಿ ಇದೆ?",
+          "options": ["Southern Railway", "South Western Railway", "South Central Railway", "Konkan Railway"],
+          "answer": 1,
+          "explanation": "South Western Railway (SWR) has its headquarters at Hubballi (Hubli), Karnataka."
+        },
+        {
+          "q": "Which instrument is used to measure atmospheric pressure?",
+          "q_kn": "ವಾತಾವರಣದ ಒತ್ತಡವನ್ನು ಅಳೆಯಲು ಯಾವ ಉಪಕರಣವನ್ನು ಬಳಸುತ್ತಾರೆ?",
+          "options": ["Thermometer", "Barometer", "Hygrometer", "Anemometer"],
+          "answer": 1,
+          "explanation": "A barometer measures atmospheric pressure, while a hygrometer measures humidity and an anemometer measures wind speed."
+        },
+        {
+          "q": "Who authored the famous Kannada epic 'Kavirajamarga' (9th century CE)?",
+          "q_kn": "ಪ್ರಸಿದ್ಧ ಕನ್ನಡ ಕೃತಿ 'ಕವಿರಾಜಮಾರ್ಗ' ಯಾರ ಕಾಲದಲ್ಲಿ ರಚಿತವಾಯಿತು / ಪ್ರಸಿದ್ಧವಾಗಿದೆ?",
+          "options": ["Pampa", "Sri Vijaya (Amoghavarsha I's court)", "Ranna", "Ponna"],
+          "answer": 1,
+          "explanation": "Kavirajamarga is the earliest available work on Kannada poetics and grammar, attributed to Sri Vijaya / Rashtrakuta ruler Amoghavarsha I."
+        },
+        {
+          "q": "What is 15% of 400?",
+          "q_kn": "400 ರ 15% ಎಷ್ಟು?",
+          "options": ["45", "55", "60", "65"],
+          "answer": 2,
+          "explanation": "(15 / 100) × 400 = 15 × 4 = 60."
+        }
+      ]
+    }
+  ]
+}

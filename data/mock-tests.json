@@ -1,0 +1,140 @@
+{
+  "updated": "2026-12-25",
+  "tests": [
+    {
+      "id": "kpsc-fda-sda-gs",
+      "title": "KPSC FDA / SDA / KAS — General Studies Mini Mock Test",
+      "exam": "KPSC",
+      "language": "English / ಕನ್ನಡ",
+      "duration_minutes": 15,
+      "difficulty": "Moderate",
+      "questions": [
+        {
+          "q": "The Vijayanagara Empire was founded in 1336 CE on the banks of which river?",
+          "q_kn": "1336 ರಲ್ಲಿ ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯವು ಯಾವ ನದಿಯ ದಡದಲ್ಲಿ ಸ್ಥಾಪನೆಯಾಯಿತು?",
+          "options": ["Kaveri", "Tungabhadra", "Krishna", "Malaprabha"],
+          "answer": 1,
+          "explanation": "Harihara I and Bukka Raya I founded the Vijayanagara Empire on the banks of the Tungabhadra River with Hampi as its capital."
+        },
+        {
+          "q": "Which amendment of the Indian Constitution introduced the Panchayati Raj system (73rd)?",
+          "q_kn": "ಪಂಚಾಯತ್ ರಾಜ್ ವ್ಯವಸ್ಥೆಯನ್ನು ಸಾಂವಿಧಾನಿಕವಾಗಿ ಪರಿಚಯಿಸಿದ ತಿದ್ದುಪಡಿ ಯಾವುದು?",
+          "options": ["42nd Amendment", "61st Amendment", "73rd Amendment", "86th Amendment"],
+          "answer": 2,
+          "explanation": "The 73rd Constitutional Amendment Act, 1992 added Part IX and the Eleventh Schedule dealing with Panchayati Raj institutions."
+        },
+        {
+          "q": "Bandipur Tiger Reserve is located in which district of Karnataka?",
+          "q_kn": "ಬಂಡೀಪುರ ಹುಲಿ ಸಂರಕ್ಷಿತ ಪ್ರದೇಶವು ಕರ್ನಾಟಕದ ಯಾವ ಜಿಲ್ಲೆಯಲ್ಲಿದೆ?",
+          "options": ["Chamarajanagar", "Kodagu", "Uttara Kannada", "Ballari"],
+          "answer": 0,
+          "explanation": "Bandipur Tiger Reserve is primarily located in Chamarajanagar district (extending partly into Mysuru district) and forms part of the Nilgiri Biosphere Reserve."
+        },
+        {
+          "q": "Which planet in our solar system is known as the 'Red Planet'?",
+          "q_kn": "ಸೌರವ್ಯೂಹದ ಯಾವ ಗ್ರಹವನ್ನು 'ಕೆಂಪು ಗ್ರಹ' ಎಂದು ಕರೆಯುತ್ತಾರೆ?",
+          "options": ["Venus", "Mars", "Jupiter", "Mercury"],
+          "answer": 1,
+          "explanation": "Mars appears reddish due to iron oxide (rust) covering much of its surface."
+        },
+        {
+          "q": "The head office of the Reserve Bank of India (RBI) is located in:",
+          "q_kn": "ಭಾರತೀಯ ರಿಸರ್ವ್ ಬ್ಯಾಂಕ್ (RBI) ನ ಕೇಂದ್ರ ಕಚೇರಿ ಎಲ್ಲಿದೆ?",
+          "options": ["New Delhi", "Bengaluru", "Mumbai", "Kolkata"],
+          "answer": 2,
+          "explanation": "RBI was originally established in Kolkata in 1935 and permanently moved its central office to Mumbai in 1937."
+        }
+      ]
+    },
+    {
+      "id": "rrb-ssc-maths-reasoning",
+      "title": "Railway RRB / SSC — Quantitative Aptitude & Reasoning Mock",
+      "exam": "Railway / SSC",
+      "language": "English / ಕನ್ನಡ",
+      "duration_minutes": 15,
+      "difficulty": "Easy to Moderate",
+      "questions": [
+        {
+          "q": "Find the next number in the series: 3, 6, 12, 24, ?",
+          "q_kn": "ಈ ಸರಣಿಯ ಮುಂದಿನ ಸಂಖ್ಯೆಯನ್ನು ಕಂಡುಹಿಡಿಯಿರಿ: 3, 6, 12, 24, ?",
+          "options": ["36", "42", "48", "54"],
+          "answer": 2,
+          "explanation": "Each term is multiplied by 2: 24 × 2 = 48."
+        },
+        {
+          "q": "If the cost price of an item is ₹500 and it is sold for ₹600, what is the profit percentage?",
+          "q_kn": "ಒಂದು ವಸ್ತುವಿನ ಕೊಳ್ಳುವ ಬೆಲೆ ₹500 ಮತ್ತು ಮಾರುವ ಬೆಲೆ ₹600 ಆದರೆ ಲಾಭದ ಶೇಕಡಾವಾರು ಎಷ್ಟು?",
+          "options": ["15%", "20%", "25%", "10%"],
+          "answer": 1,
+          "explanation": "Profit = 600 − 500 = ₹100. Profit % = (100 / 500) × 100 = 20%."
+        },
+        {
+          "q": "A can finish a work in 10 days and B in 15 days. Together they can finish it in:",
+          "q_kn": "A ಒಂದು ಕೆಲಸವನ್ನು 10 ದಿನಗಳಲ್ಲಿ, B ಅದೇ ಕೆಲಸವನ್ನು 15 ದಿನಗಳಲ್ಲಿ ಮುಗಿಸುತ್ತಾರೆ. ಇಬ್ಬರೂ ಒಟ್ಟಿಗೆ ಮಾಡಿದರೆ ಎಷ್ಟು ದಿನಗಳಲ್ಲಿ ಮುಗಿಸುತ್ತಾರೆ?",
+          "options": ["5 days", "6 days", "8 days", "12.5 days"],
+          "answer": 1,
+          "explanation": "Combined rate = 1/10 + 1/15 = 5/30 = 1/6, so they finish together in 6 days."
+        },
+        {
+          "q": "Choose the odd one out: Bengaluru, Mysuru, Mangaluru, Chennai",
+          "q_kn": "ಗುಂಪಿಗೆ ಸೇರದ ಪದವನ್ನು ಆಯ್ಕೆಮಾಡಿ: ಬೆಂಗಳೂರು, ಮೈಸೂರು, ಮಂಗಳೂರು, ಚೆನ್ನೈ",
+          "options": ["Bengaluru", "Mysuru", "Mangaluru", "Chennai"],
+          "answer": 3,
+          "explanation": "Bengaluru, Mysuru, and Mangaluru are cities in Karnataka; Chennai is the capital of Tamil Nadu."
+        },
+        {
+          "q": "Simple interest on ₹2,000 at 5% per annum for 2 years is:",
+          "q_kn": "₹2,000 ಕ್ಕೆ ವಾರ್ಷಿಕ 5% ದರದಲ್ಲಿ 2 ವರ್ಷಗಳ ಸರಳ ಬಡ್ಡಿ ಎಷ್ಟು?",
+          "options": ["₹100", "₹150", "₹200", "₹250"],
+          "answer": 2,
+          "explanation": "SI = (P × R × T) / 100 = (2000 × 5 × 2) / 100 = ₹200."
+        }
+      ]
+    },
+    {
+      "id": "ksp-police-kea-gk",
+      "title": "Karnataka Police (PSI/PC) & KEA — General Knowledge Mock",
+      "exam": "Police / KEA",
+      "language": "English / ಕನ್ನಡ",
+      "duration_minutes": 15,
+      "difficulty": "Moderate",
+      "questions": [
+        {
+          "q": "Who is known as the 'Father of the Indian Constitution'?",
+          "q_kn": "'ಭಾರತ ಸಂವಿಧಾನದ ಪಿತಾಮಹ' ಎಂದು ಯಾರನ್ನು ಕರೆಯಲಾಗುತ್ತದೆ?",
+          "options": ["Mahatma Gandhi", "Dr. B. R. Ambedkar", "Jawaharlal Nehru", "Sardar Vallabhbhai Patel"],
+          "answer": 1,
+          "explanation": "Dr. B. R. Ambedkar served as Chairman of the Drafting Committee of the Indian Constitution."
+        },
+        {
+          "q": "Which city is known as the 'Silk City' of Karnataka?",
+          "q_kn": "ಕರ್ನಾಟಕದ 'ರೇಷ್ಮೆ ನಗರಿ' ಎಂದು ಯಾವ ನಗರವನ್ನು ಕರೆಯಲಾಗುತ್ತದೆ?",
+          "options": ["Ballari", "Ramanagara", "Tumakuru", "Hassan"],
+          "answer": 1,
+          "explanation": "Ramanagara is famously known as the Silk City (Reshme Nagari) of Karnataka."
+        },
+        {
+          "q": "Which blood group is known as the universal donor (for RBCs)?",
+          "q_kn": "ಸಾರ್ವತ್ರಿಕ ರಕ್ತದಾನಿ (Universal Donor) ಗುಂಪು ಯಾವುದು?",
+          "options": ["AB+", "O−", "A+", "B−"],
+          "answer": 1,
+          "explanation": "O negative (O−) lacks A, B, and Rh antigens on red blood cells, making it the universal red-cell donor."
+        },
+        {
+          "q": "What is the minimum age to become a member of the Lok Sabha?",
+          "q_kn": "ಲೋಕಸಭೆಯ ಸದಸ್ಯರಾಗಲು ಕನಿಷ್ಠ ವಯಸ್ಸು ಎಷ್ಟು?",
+          "options": ["18 years", "21 years", "25 years", "30 years"],
+          "answer": 2,
+          "explanation": "Under Article 84(b) of the Constitution, a candidate for the Lok Sabha must be at least 25 years old."
+        },
+        {
+          "q": "In computer terminology, what does 'CPU' stand for?",
+          "q_kn": "ಕಂಪ್ಯೂಟರ್ ಪರಿಭಾಷೆಯಲ್ಲಿ 'CPU' ಎಂದರೆ ಏನು?",
+          "options": ["Central Processing Unit", "Central Program Utility", "Computer Power Unit", "Control Panel Unit"],
+          "answer": 0,
+          "explanation": "CPU stands for Central Processing Unit, responsible for executing instructions and performing calculations."
+        }
+      ]
+    }
+  ]
+}

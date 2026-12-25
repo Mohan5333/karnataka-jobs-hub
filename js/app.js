@@ -116,9 +116,20 @@
       `).join('');
     };
 
+    const answerKeyJobs = jobs.filter((j) => {
+      const hay = `${j.category || ''} ${j.title || ''}`.toLowerCase();
+      return String(j.category || '').toLowerCase() === 'answer key' || /(answer key|key answer|response sheet)/.test(hay);
+    });
+    const syllabusJobs = jobs.filter((j) => {
+      const hay = `${j.category || ''} ${j.title || ''}`.toLowerCase();
+      return String(j.category || '').toLowerCase() === 'syllabus' || /(syllabus|exam pattern)/.test(hay);
+    });
+
     renderCompact('upcoming-jobs-list', upcomingJobs, 'Check back soon for Upcoming Karnataka Job Notifications.');
     renderCompact('admit-card-list', admitJobs, 'Check back soon for new Admit Cards.');
     renderCompact('results-list', resultJobs, 'Check back soon for new Exam Results.');
+    renderCompact('answer-key-list', answerKeyJobs, 'Official Answer Keys will appear here as soon as released.');
+    renderCompact('syllabus-list', syllabusJobs, 'Check Exam Strategy & Study Guides under Current Affairs.');
 
     // Search form handling
     const form = document.getElementById('search-form');

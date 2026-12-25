@@ -1,0 +1,53 @@
+{
+  "updated": "2026-12-25",
+  "articles": [
+    {
+      "id": "kpsc-kea-prep-strategy-2027",
+      "date": "2026-12-25",
+      "category": "Exam Strategy",
+      "title": "How to Prepare for KPSC FDA/SDA, KEA & KAS Exams in 2027 (Smart Study Plan)",
+      "title_kn": "2027 ರ KPSC FDA/SDA, KEA ಮತ್ತು KAS ಪರೀಕ್ಷೆಗಳಿಗೆ ಸ್ಮಾರ್ಟ್ ತಯಾರಿ ಮಾರ್ಗದರ್ಶಿ",
+      "summary": "A practical daily study timetable covering Karnataka History, Indian Polity, Current Affairs, General Kannada/English, and timed mock-test practice for 2027 state recruitment exams.",
+      "highlights": [
+        "Split daily prep into 4 blocks: 2h Core GS (Polity/History/Geography), 1.5h Quantitative & Reasoning, 1h Kannada/English grammar, and 1h Current Affairs + Daily Quiz.",
+        "Focus deeply on Karnataka-specific topics: Vijayanagara & Mysuru Wodeyar history, Karnataka rivers & national parks, Panchayati Raj (RDPR), and state budget highlights.",
+        "Revise previous-year KPSC/KEA question papers every weekend to spot recurring question formats and manage negative marking.",
+        "Use our timed Mock Tests and Daily Quiz every day to build accuracy and speed before the actual OMR/CBT exam."
+      ],
+      "action_label": "Take KPSC Mini Mock Test",
+      "action_url": "mock-tests.html#kpsc-fda-sda-gs"
+    },
+    {
+      "id": "karnataka-exam-updates-digest",
+      "date": "2026-12-25",
+      "category": "Current Affairs",
+      "title": "Daily Current Affairs & Recruitment Digest — 25 December 2026",
+      "title_kn": "ದೈನಂದಿನ ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು ಮತ್ತು ನೇಮಕಾತಿ ಸಾರಾಂಶ — 25 ಡಿಸೆಂಬರ್ 2026",
+      "summary": "Quick exam-oriented revision notes covering Karnataka recruitment boards, railway zone headquarters, Indian Constitution fundamentals, and upcoming 2027 exam calendars.",
+      "highlights": [
+        "Karnataka CET / KEA & KPSC: Candidates preparing for 2027 cycles should keep SSLC/PUC/Degree marks cards, caste/income certificates, and Kannada medium certificates verified early.",
+        "Railways (SWR): Hubballi serves as the headquarters of South Western Railway — frequently asked in RRB Group D, NTPC, and Karnataka GK papers.",
+        "Polity Revision: Articles 14–18 cover Right to Equality, 73rd Amendment established Panchayati Raj institutions, and minimum age for Lok Sabha membership is 25 years.",
+        "Practice 10 quick bilingual questions from today's Daily Quiz to lock in these facts."
+      ],
+      "action_label": "Attempt Today's Daily Quiz",
+      "action_url": "daily-quiz.html"
+    },
+    {
+      "id": "sslc-puc-govt-job-guide",
+      "date": "2026-12-24",
+      "category": "Career Guide",
+      "title": "Top Government Jobs After 10th (SSLC) & 12th (PUC) in Karnataka & Central Govt",
+      "title_kn": "ಎಸ್‌ಎಸ್‌ಎಲ್‌ಸಿ (10ನೇ) ಮತ್ತು ಪಿಯುಸಿ (12ನೇ) ನಂತರ ಲಭ್ಯವಿರುವ ಪ್ರಮುಖ ಸರ್ಕಾರಿ ಉದ್ಯೋಗಗಳು",
+      "summary": "Complete overview of major 10th/12th-pass recruitment tracks including India Post GDS, Railway Group D/NTPC, SSC CHSL/MTS/GD, KSP Constable, Forest Guard, and Anganwadi posts.",
+      "highlights": [
+        "10th / SSLC Pass: India Post GDS, SSC MTS & GD Constable, Railway Group D (Level-1), Forest Guard/Watcher, and District Court Group-D posts.",
+        "12th / PUC Pass: SSC CHSL, KPSC SDA (Second Division Assistant), Railway NTPC UG, KSP Civil/Armed Police Constable, and Defence (Agniveer) entries.",
+        "Always check the official notification PDF for age relaxation (SC/ST/OBC/Cat-1/2A/2B/3A/3B/Ex-Servicemen) and Kannada language requirements.",
+        "Bookmark our SSLC & PUC job filters and test your Quantitative/Reasoning speed in our RRB/SSC mock test."
+      ],
+      "action_label": "Browse SSLC / 10th Pass Jobs",
+      "action_url": "category.html?edu=10th"
+    }
+  ]
+}
