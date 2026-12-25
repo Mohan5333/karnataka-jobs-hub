@@ -1058,6 +1058,7 @@ def rebuild_sitemap(jobs: list[dict[str, Any]], site_url: str) -> None:
         f"{site_url}/daily-quiz.html",
         f"{site_url}/mock-tests.html",
         f"{site_url}/current-affairs.html",
+        f"{site_url}/archive.html",
         f"{site_url}/about.html",
         f"{site_url}/contact.html",
         f"{site_url}/privacy.html",
@@ -1219,9 +1220,46 @@ def main() -> int:
     else:
         print("[INFO] feedparser/requests not installed; regenerating HTML pages & sitemap only.")
 
-    # Sort newest first and cap total
+    # Sort newest first, archive older overflow by month, and cap active list
     existing_jobs.sort(key=lambda j: j.get("posted_date", ""), reverse=True)
+    overflow_jobs = existing_jobs[max_total:]
     existing_jobs = existing_jobs[:max_total]
+
+    archive_dir = DATA_DIR / "archive"
+    archive_dir.mkdir(parents=True, exist_ok=True)
+    if overflow_jobs:
+        grouped: dict[str, list[dict[str, Any]]] = {}
+        for job in overflow_jobs:
+            ym = str(job.get("posted_date") or dt.date.today().isoformat())[:7]
+            if not re.match(r"^\d{4}-\d{2}$", ym):
+                ym = dt.date.today().isoformat()[:7]
+            grouped.setdefault(ym, []).append(job)
+        for ym, items in grouped.items():
+            af = archive_dir / f"{ym}.json"
+            old_rows: list[dict[str, Any]] = json.loads(af.read_text(encoding="utf-8")) if af.exists() else []
+            seen_a = {r.get("slug") for r in old_rows}
+            for it in items:
+                if it.get("slug") not in seen_a:
+                    old_rows.append(it)
+                    seen_a.add(it.get("slug"))
+            old_rows.sort(key=lambda r: r.get("posted_date", ""), reverse=True)
+            af.write_text(json.dumps(old_rows, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    months_meta = []
+    for af in sorted(archive_dir.glob("*.json"), reverse=True):
+        try:
+            rows = json.loads(af.read_text(encoding="utf-8"))
+            months_meta.append({"month": af.stem, "count": len(rows)})
+        except Exception:
+            continue
+    (DATA_DIR / "archive-index.json").write_text(
+        json.dumps(
+            {"updated": dt.date.today().isoformat(), "active_count": len(existing_jobs), "months": months_meta},
+            indent=2,
+            ensure_ascii=False,
+        ) + "\n",
+        encoding="utf-8",
+    )
 
     JOBS_DIR.mkdir(parents=True, exist_ok=True)
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
