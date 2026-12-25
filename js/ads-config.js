@@ -51,8 +51,8 @@ window.ADS_CONFIG = {
   // Paste your real Amazon Associates tracking tag (e.g. "karnatakajobs-21") and set enabled: true.
   // Every job article & category page automatically shows exam-matched study-book links with &tag=.
   affiliates: {
-    enabled: false,
-    amazonTag: "",
+    enabled: true,
+    amazonTag: "m078f-21",
     heading: "Recommended Study Books / ಶಿಫಾರಸು ಮಾಡಿದ ಪುಸ್ತಕಗಳು",
     byCategory: {
       KPSC: [
