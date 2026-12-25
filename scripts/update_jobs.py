@@ -702,17 +702,42 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         primary_action_label = "Apply Online"
         primary_btn_text = "Click Here &rarr;"
 
+    cat_url = f"{site_url}/category.html?cat={html.escape(job.get('category', 'Karnataka Jobs').replace(' ', '+'))}"
+    img_url = f"{site_url}/images/{slug}.{og_img_ext}"
     ld_json = json.dumps(
         {
             "@context": "https://schema.org",
-            "@type": "Article",
-            "headline": job["title"],
-            "description": job.get("summary", ""),
-            "datePublished": job.get("posted_date", ""),
-            "dateModified": job.get("posted_date", ""),
-            "author": {"@type": "Organization", "name": "Karnataka Jobs Hub"},
-            "publisher": {"@type": "Organization", "name": "Karnataka Jobs Hub"},
-            "mainEntityOfPage": canonical,
+            "@graph": [
+                {
+                    "@type": "Article",
+                    "headline": job["title"],
+                    "description": job.get("summary", ""),
+                    "image": [img_url],
+                    "articleSection": job.get("category", "Karnataka Jobs"),
+                    "inLanguage": "en-IN",
+                    "datePublished": job.get("posted_date", ""),
+                    "dateModified": job.get("posted_date", ""),
+                    "author": {"@type": "Organization", "name": "Karnataka Jobs Hub", "url": f"{site_url}/"},
+                    "publisher": {
+                        "@type": "Organization",
+                        "name": "Karnataka Jobs Hub",
+                        "url": f"{site_url}/",
+                        "logo": {
+                            "@type": "ImageObject",
+                            "url": f"{site_url}/images/kjh-icon.png",
+                        },
+                    },
+                    "mainEntityOfPage": canonical,
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{site_url}/"},
+                        {"@type": "ListItem", "position": 2, "name": job.get("category", "Karnataka Jobs"), "item": cat_url},
+                        {"@type": "ListItem", "position": 3, "name": job["title"], "item": canonical},
+                    ],
+                },
+            ],
         },
         ensure_ascii=False,
     )
@@ -724,12 +749,19 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title_esc} | Karnataka Jobs Hub</title>
   <meta name="description" content="{summary_esc}" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="{canonical}" />
+  <meta property="og:site_name" content="Karnataka Jobs Hub (ಉದ್ಯೋಗ ಕೇಂದ್ರ)" />
   <meta property="og:title" content="{title_esc}" />
   <meta property="og:description" content="{summary_esc}" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="{canonical}" />
-  <meta property="og:image" content="{site_url}/images/{slug}.{og_img_ext}" />
+  <meta property="og:image" content="{img_url}" />
+  <meta property="og:locale" content="en_IN" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{title_esc}" />
+  <meta name="twitter:description" content="{summary_esc}" />
+  <meta name="twitter:image" content="{img_url}" />
   <link rel="icon" type="image/png" href="../images/kjh-icon.png" />
   <link rel="apple-touch-icon" href="../images/kjh-icon.png" />
   <link rel="stylesheet" href="../css/style.css?v=20261231" />
