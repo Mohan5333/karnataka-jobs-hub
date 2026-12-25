@@ -182,17 +182,37 @@
     document.head.appendChild(s);
   }
 
-  // 6. Optional Exam-Book Affiliate Widget
-  if (cfg.affiliates && cfg.affiliates.enabled && Array.isArray(cfg.affiliates.items) && cfg.affiliates.items.length) {
+  // 6. Automatic Category-Matched Study-Books Affiliate Widget (activates when enabled + tag/items provided)
+  if (cfg.affiliates && cfg.affiliates.enabled) {
     const sidebar = document.querySelector('.sidebar');
-    if (sidebar) {
+    const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const tag = String(cfg.affiliates.amazonTag || '').trim();
+    const pageText = `${document.title} ${location.search}`.toLowerCase();
+    let list = Array.isArray(cfg.affiliates.items) && cfg.affiliates.items.length ? cfg.affiliates.items.slice() : [];
+
+    if (!list.length && cfg.affiliates.byCategory && tag) {
+      const map = cfg.affiliates.byCategory;
+      const key =
+        /kpsc|fda|sda|kas/.test(pageText) ? 'KPSC' :
+        /kea|kset/.test(pageText) ? 'KEA' :
+        /police|ksp|psi|constable/.test(pageText) ? 'Police' :
+        /railway|rrb|rrc|ssc/.test(pageText) ? 'Railway' :
+        /bank|ibps|sbi|rbi/.test(pageText) ? 'Bank' :
+        'default';
+      const chosen = map[key] || map.default || [];
+      list = chosen.map((it) => ({
+        title: it.title,
+        url: `https://www.amazon.in/s?k=${encodeURIComponent(it.query)}&tag=${encodeURIComponent(tag)}`
+      }));
+    }
+
+    if (sidebar && list.length) {
       const box = document.createElement('div');
       box.className = 'card sidebar-card';
-      const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       box.innerHTML = `
-        <h3>${esc(cfg.affiliates.heading || 'Recommended Books')}</h3>
+        <h3>${esc(cfg.affiliates.heading || 'Recommended Study Books')}</h3>
         <ul class="sidebar-links">
-          ${cfg.affiliates.items.map((it) => `<li><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer sponsored">${esc(it.title)} &rarr;</a></li>`).join('')}
+          ${list.map((it) => `<li><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer sponsored nofollow">${esc(it.title)} &rarr;</a></li>`).join('')}
         </ul>
       `;
       sidebar.appendChild(box);

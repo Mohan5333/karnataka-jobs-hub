@@ -47,10 +47,39 @@ window.ADS_CONFIG = {
     scriptUrl: ""
   },
 
-  // 6. Optional Exam-Book Affiliate Box (Amazon / Flipkart affiliate links)
+  // 6. Automatic Category-Matched Study-Books Affiliate Widget (Amazon Associates India)
+  // Paste your real Amazon Associates tracking tag (e.g. "karnatakajobs-21") and set enabled: true.
+  // Every job article & category page automatically shows exam-matched study-book links with &tag=.
   affiliates: {
     enabled: false,
-    heading: "Recommended Study Books (KPSC / KEA / RRB / PSI)",
+    amazonTag: "",
+    heading: "Recommended Study Books / ಶಿಫಾರಸು ಮಾಡಿದ ಪುಸ್ತಕಗಳು",
+    byCategory: {
+      KPSC: [
+        { title: "KPSC KAS / FDA / SDA General Studies Books (Kannada & English)", query: "KPSC FDA SDA KAS books kannada english" },
+        { title: "Karnataka History & Geography Competitive Exam Books", query: "Karnataka history geography competitive exam book" }
+      ],
+      KEA: [
+        { title: "KEA Recruitment & KSET Study Guides", query: "KEA recruitment KSET exam book" },
+        { title: "General Kannada & English Grammar for Govt Exams", query: "general kannada grammar competitive exam book" }
+      ],
+      Police: [
+        { title: "Karnataka Police (KSP) PSI & Constable Books", query: "Karnataka police PSI constable book kannada" },
+        { title: "General Knowledge & Mental Ability (Kannada)", query: "karnataka gk mental ability book kannada" }
+      ],
+      Railway: [
+        { title: "Railway RRB NTPC & Group D Solved Papers", query: "RRB NTPC Group D book solved papers" },
+        { title: "Quantitative Aptitude & Reasoning for RRB/SSC", query: "quantitative aptitude reasoning rrb ssc book" }
+      ],
+      Bank: [
+        { title: "IBPS / SBI PO & Clerk Exam Preparation Books", query: "IBPS SBI PO clerk preparation book" },
+        { title: "Quantitative Aptitude & English for Banking", query: "banking quantitative aptitude english book" }
+      ],
+      default: [
+        { title: "Karnataka Govt Exams GK & Current Affairs Books", query: "karnataka government exam gk book" },
+        { title: "Quantitative Aptitude & Reasoning Practice Books", query: "quantitative aptitude reasoning competitive exam book" }
+      ]
+    },
     items: []
   }
 };
