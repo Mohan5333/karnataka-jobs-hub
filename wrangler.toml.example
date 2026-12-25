@@ -1,0 +1,9 @@
+# Copy to wrangler.toml after creating D1 database `karnataka-jobs-db` in Cloudflare Dashboard
+name = "karnatakajobshub"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "karnataka-jobs-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

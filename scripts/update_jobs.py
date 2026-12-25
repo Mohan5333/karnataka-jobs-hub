@@ -718,6 +718,29 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         else f'<li><a href="{link_esc}" target="_blank" rel="noopener noreferrer nofollow"><strong>Official Recruitment Portal / Notice</strong></a> (verify official PDF &amp; syllabus)</li>'
     )
 
+    faq_items = [
+        (
+            f"What is the recruitment board for {job['title']}?",
+            f"This notification is published under {job.get('organization', 'the concerned recruitment board')}. Always verify exact details on the official website.",
+        ),
+        (
+            "What is the required qualification / ವಿದ್ಯಾರ್ಹತೆ?",
+            f"Qualification listed for this update: {job.get('education', 'Check Official Notification')}. Please confirm post-wise eligibility inside the official PDF.",
+        ),
+        (
+            "What is the last date to apply / ಕೊನೆಯ ದಿನಾಂಕ?",
+            f"Last date shown: {job.get('last_date', 'Check Official Notice')}. Apply early before the official portal closes.",
+        ),
+        (
+            "Where can I practice for this exam for free?",
+            "Use our free bilingual Daily Quiz, category-matched timed Mock Tests, and Current Affairs study guides linked directly inside this article.",
+        ),
+    ]
+    faq_html = "\n".join(
+        f'        <div class="card" style="padding:10px 12px;margin-bottom:8px;"><strong>Q: {html.escape(q)}</strong><p style="margin:4px 0 0;font-size:0.9rem;color:#334155;">{html.escape(a)}</p></div>'
+        for q, a in faq_items
+    )
+
     cat_url = f"{site_url}/category.html?cat={html.escape(job.get('category', 'Karnataka Jobs').replace(' ', '+'))}"
     img_url = f"{site_url}/images/{slug}.{og_img_ext}"
     ld_json = json.dumps(
@@ -751,6 +774,17 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
                         {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{site_url}/"},
                         {"@type": "ListItem", "position": 2, "name": job.get("category", "Karnataka Jobs"), "item": cat_url},
                         {"@type": "ListItem", "position": 3, "name": job["title"], "item": canonical},
+                    ],
+                },
+                {
+                    "@type": "FAQPage",
+                    "mainEntity": [
+                        {
+                            "@type": "Question",
+                            "name": q,
+                            "acceptedAnswer": {"@type": "Answer", "text": a},
+                        }
+                        for q, a in faq_items
                     ],
                 },
             ],
@@ -878,6 +912,20 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         </table>
       </div>
 
+      <h2>Selection Process &amp; Preparation Tips / ಆಯ್ಕೆ ಪ್ರಕ್ರಿಯೆ ಮತ್ತು ಸಿದ್ಧತೆ</h2>
+      <ul class="steps-list">
+        <li><strong>Selection Stages:</strong> {sel_esc} (check the official notice for exact OMR/CBT paper weightage and negative marking).</li>
+        <li><strong>Eligibility &amp; Age Relaxation:</strong> Review post-wise qualification ({edu_esc}), age limit ({age_esc}), and Karnataka reservation rules (SC/ST/Cat-1/2A/2B/3A/3B/PwD/Ex-Servicemen/Kalyana-Karnataka) in the official PDF.</li>
+        <li><strong>Salary &amp; Allowances:</strong> {pay_esc} (plus applicable DA, HRA, and government allowances as notified).</li>
+      </ul>
+
+      <h2>Documents Checklist / ಬೇಕಾಗುವ ದಾಖಲೆಗಳು</h2>
+      <ul class="steps-list">
+        <li>SSLC / 10th, PUC / 12th, Diploma or Degree marks cards &amp; passing certificates.</li>
+        <li>Valid Caste / Income / Rural / Kannada Medium / 371(J) Kalyana-Karnataka certificate (if claiming reservation).</li>
+        <li>Recent passport-size photograph, scanned signature, and government photo ID (Aadhaar / Voter ID / PAN).</li>
+      </ul>
+
       <h2>How to Apply / ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ವಿಧಾನ</h2>
       <ol class="steps-list">
         <li>Click <strong>Official Notification PDF</strong> below to check full eligibility, age limit, and syllabus details.</li>
@@ -927,6 +975,11 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <h2>Frequently Asked Questions / ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು (FAQ)</h2>
+      <div>
+{faq_html}
       </div>
 
       <p class="cta-buttons" style="margin-top:12px;">
