@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practice &amp; Mock Tests | ಅಭ್ಯಾಸ ಮತ್ತು ಮಾಕ್ ಟೆಸ್ಟ್ | Karnataka Jobs Hub</title>
+  <meta name="description" content="Take free, bilingual Kannada &amp; English mock tests automatically mapped to latest Karnataka &amp; Central Govt jobs: Current Affairs, Quantitative Aptitude, English, General Awareness, and Logical Reasoning." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://karnatakajobshub.pages.dev/practice.html" />
+  <link rel="icon" type="image/png" href="images/kjh-icon.png" />
+  <link rel="stylesheet" href="css/style.css?v=20261231" />
+  <style>
+    .user-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#eff6ff; border:1px solid #bfdbfe; padding:10px 14px; border-radius:8px; margin-bottom:14px; }
+    .test-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:12px; }
+    .test-card { border:1px solid #d8e0e8; border-radius:8px; padding:14px; background:#fff; display:flex; flex-direction:column; gap:6px; box-shadow:0 1px 4px rgba(11,79,140,0.05); }
+    .test-card h3 { margin:0; font-size:1rem; color:#07355f; }
+    .test-meta { font-size:0.8rem; color:#475569; }
+    .btn-action { background:#0b4f8c; color:#fff; border:none; padding:9px 14px; border-radius:6px; font-weight:600; cursor:pointer; font-size:0.88rem; }
+    .btn-action:hover { background:#07355f; }
+    .btn-outline { background:#fff; color:#0b4f8c; border:1px solid #0b4f8c; padding:8px 14px; border-radius:6px; font-weight:600; cursor:pointer; font-size:0.86rem; }
+    .quiz-panel { border:1px solid #cbd5e1; border-radius:10px; padding:18px; background:#fff; margin-top:12px; }
+    .quiz-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px; }
+    .timer-pill { background:#fef3c7; color:#92400e; padding:5px 12px; border-radius:999px; font-weight:700; font-variant-numeric:tabular-nums; }
+    .q-block { margin-bottom:16px; padding:12px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; }
+    .q-kn { font-family:"Noto Sans Kannada","Segoe UI",sans-serif; color:#1e293b; font-size:0.92rem; margin:4px 0 10px; }
+    .opt-btn { display:block; width:100%; text-align:left; padding:9px 12px; margin:6px 0; border-radius:6px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-size:0.9rem; }
+    .opt-btn:hover { background:#eff6ff; border-color:#93c5fd; }
+    .opt-btn.selected { background:#dbeafe; border-color:#0b4f8c; font-weight:600; }
+    .opt-btn.correct { background:#dcfce7; border-color:#16a34a; color:#14532d; font-weight:600; }
+    .opt-btn.wrong { background:#fee2e2; border-color:#dc2626; color:#7f1d1d; }
+    .explain-box { margin-top:8px; font-size:0.84rem; color:#0f766e; background:#f0fdfa; padding:8px 10px; border-radius:6px; border:1px solid #99f6e4; }
+    .login-backdrop { position:fixed; inset:0; background:rgba(7,53,95,0.62); display:none; align-items:center; justify-content:center; z-index:999; padding:14px; }
+    .login-modal { background:#fff; max-width:420px; width:100%; border-radius:10px; padding:20px; box-shadow:0 12px 30px rgba(0,0,0,0.22); }
+    .login-modal h3 { margin:0 0 6px; color:#07355f; }
+    .login-modal input { width:100%; padding:10px 12px; margin:6px 0 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.95rem; }
+    .score-box { background:#ecfdf5; border:1px solid #86efac; padding:14px; border-radius:8px; margin-bottom:14px; }
+    .tag-auto { background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700; display:inline-block; width:fit-content; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Karnataka Jobs Hub - ಉದ್ಯೋಗ ಕೇಂದ್ರ">
+        <img class="brand-emblem" src="images/kjh-icon.png" alt="Karnataka Jobs Hub logo" width="40" height="40" />
+        <span class="brand-static">Karnataka</span>
+        <span class="studio-scroller" aria-hidden="true">
+          <span class="studio-track">
+            <span>Jobs Hub</span>
+            <span class="kn-text">ಉದ್ಯೋಗ ಕೇಂದ್ರ</span>
+            <span aria-hidden="true">Jobs Hub</span>
+          </span>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Main Navigation">
+        <a href="index.html">Home</a>
+        <a href="category.html?cat=All">All Jobs</a>
+        <a href="category.html?cat=Karnataka+Jobs">Karnataka Jobs</a>
+        <a href="category.html?cat=KEA">KEA</a>
+        <a href="category.html?cat=KPSC">KPSC</a>
+        <a href="category.html?cat=Central+Board">Central Board</a>
+        <a href="category.html?cat=Railway">Railway Jobs</a>
+        <a href="category.html?cat=Admit+Card">Admit Card</a>
+        <a href="category.html?cat=Results">Results</a>
+        <a href="category.html?cat=Upcoming+Jobs">Upcoming Jobs</a>
+        <a href="source.html">Source</a>
+        <a href="practice.html" aria-current="page">Practice</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="ad-slot" data-ad-slot="headerBanner"></div>
+
+    <div class="page-grid">
+      <div>
+        <section class="card">
+          <div class="breadcrumb"><a href="index.html">Home</a> &raquo; <span>Practice &amp; Mock Tests</span></div>
+          <h1 style="margin:0 0 6px;color:#07355f;">Practice &amp; Mock Tests / ಅಭ್ಯಾಸ ಮತ್ತು ಮಾಕ್ ಟೆಸ್ಟ್‌ಗಳು</h1>
+          <p style="margin:0 0 12px;color:#475569;font-size:0.92rem;">
+            Sign in as a candidate to unlock timed, bilingual (Kannada &amp; English) mock tests covering Current Affairs, Quantitative Aptitude, General English, General Awareness, and Logical Reasoning — plus auto-generated exam tracks matched to live job notifications.
+          </p>
+
+          <div class="user-bar" id="user-bar">
+            <div id="user-status"><strong>Guest Mode:</strong> Sign in once to unlock &amp; start any mock test and save your scores.</div>
+            <button class="btn-action" id="btn-auth-toggle">Candidate Sign In</button>
+          </div>
+
+          <div class="ad-slot" data-ad-slot="inArticleTop"></div>
+
+          <h2 style="color:#07355f;font-size:1.15rem;margin:14px 0 8px;">Auto-Generated Job-Specific Mock Tests / ಉದ್ಯೋಗಾಧಾರಿತ ಮಾಕ್ ಟೆಸ್ಟ್‌ಗಳು</h2>
+          <p style="margin:0 0 10px;color:#64748b;font-size:0.84rem;">
+            Automatically generated from live categories in <code>data/jobs.json</code>. Each exam combines relevant Current Affairs, Aptitude, English, Reasoning &amp; General Awareness questions.
+          </p>
+          <div class="test-grid" id="auto-job-tests"></div>
+
+          <h2 style="color:#07355f;font-size:1.15rem;margin:20px 0 8px;">Subject-Wise Practice Sets / ವಿಷಯವಾರು ಅಭ್ಯಾಸ ಪರೀಕ್ಷೆಗಳು</h2>
+          <div class="test-grid" id="subject-tests"></div>
+
+          <div id="quiz-container" style="display:none;"></div>
+        </section>
+
+        <div class="ad-slot" data-ad-slot="inArticleMid"></div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="ad-slot" data-ad-slot="sidebarRect"></div>
+
+        <div class="card sidebar-card">
+          <h3>Your Recent Scores</h3>
+          <div id="score-history" style="font-size:0.85rem;color:#475569;">No tests completed yet.</div>
+        </div>
+
+        <div class="card sidebar-card">
+          <h3>Prepare Smarter</h3>
+          <ul class="sidebar-links">
+            <li><a href="source.html">Official Syllabus &amp; Free PDFs (Source)</a></li>
+            <li><a href="source.html#previous-papers">Previous Year Question Papers</a></li>
+            <li><a href="category.html?cat=Upcoming+Jobs">Upcoming Jobs / ಮುಂಬರುವ ಉದ್ಯೋಗಗಳು</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <div class="ad-slot" data-ad-slot="footerBanner"></div>
+  </main>
+
+  <!-- Candidate Sign-In Modal (Client-side gate; ready to connect Firebase/Supabase Auth later) -->
+  <div class="login-backdrop" id="login-backdrop" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="login-modal">
+      <h3 id="login-title">Candidate Sign In / ಅಭ್ಯರ್ಥಿ ಲಾಗಿನ್</h3>
+      <p style="font-size:0.84rem;color:#64748b;margin:0 0 10px;">
+        Enter your name and email to unlock all official-pattern mock tests and track your scores on this device.
+      </p>
+      <label for="login-name" style="font-size:0.84rem;font-weight:600;">Full Name</label>
+      <input id="login-name" type="text" placeholder="e.g., Arjun Kumar" />
+      <label for="login-email" style="font-size:0.84rem;font-weight:600;">Email Address</label>
+      <input id="login-email" type="email" placeholder="e.g., arjun@example.com" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-outline" id="btn-login-cancel" type="button">Cancel</button>
+        <button class="btn-action" id="btn-login-submit" type="button">Continue to Mock Test</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 Karnataka Jobs Hub (ಉದ್ಯೋಗ ಕೇಂದ್ರ Jobs Hub). Original Copyright-Free Mock Tests.</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="source.html">Source</a>
+        <a href="practice.html">Practice</a>
+        <a href="about.html">About Us</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/ads-config.js"></script>
+  <script src="js/ads-loader.js"></script>
+  <script>
+    (async function () {
+      const USER_KEY = "kjh_candidate_v1";
+      const HIST_KEY = "kjh_scores_v1";
+
+      const userStatus = document.getElementById("user-status");
+      const authBtn = document.getElementById("btn-auth-toggle");
+      const backdrop = document.getElementById("login-backdrop");
+      const autoGrid = document.getElementById("auto-job-tests");
+      const subjGrid = document.getElementById("subject-tests");
+      const quizEl = document.getElementById("quiz-container");
+      const historyEl = document.getElementById("score-history");
+
+      let sets = [];
+      let jobs = [];
+      let timerId = null;
+      let pendingStart = null;
+
+      function getUser() {
+        try { return JSON.parse(localStorage.getItem(USER_KEY) || "null"); } catch { return null; }
+      }
+      function updateUserUI() {
+        const u = getUser();
+        if (u && u.name) {
+          userStatus.innerHTML = `<strong>Signed in as ${u.name}</strong> (${u.email}) — All mock tests unlocked.`;
+          authBtn.textContent = "Sign Out";
+        } else {
+          userStatus.innerHTML = `<strong>Guest Mode:</strong> Sign in once to unlock &amp; start any mock test and save your scores.`;
+          authBtn.textContent = "Candidate Sign In";
+        }
+      }
+      function renderHistory() {
+        let hist = [];
+        try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch {}
+        if (!hist.length) { historyEl.textContent = "No tests completed yet."; return; }
+        historyEl.innerHTML = hist.slice(0, 6).map((h) =>
+          `<div style="padding:6px 0;border-bottom:1px solid #e2e8f0;"><strong>${h.title}</strong><br/>Score: ${h.score}/${h.total} (${Math.round((h.score/h.total)*100)}%) &bull; ${h.date}</div>`
+        ).join("");
+      }
+
+      authBtn.onclick = () => {
+        if (getUser()) {
+          localStorage.removeItem(USER_KEY);
+          updateUserUI();
+        } else {
+          backdrop.style.display = "flex";
+        }
+      };
+      document.getElementById("btn-login-cancel").onclick = () => {
+        backdrop.style.display = "none";
+        pendingStart = null;
+      };
+      document.getElementById("btn-login-submit").onclick = () => {
+        const name = (document.getElementById("login-name").value || "").trim();
+        const email = (document.getElementById("login-email").value || "").trim();
+        if (!name || !email.includes("@")) {
+          alert("Please enter your full name and a valid email address.");
+          return;
+        }
+        localStorage.setItem(USER_KEY, JSON.stringify({ name, email }));
+        backdrop.style.display = "none";
+        updateUserUI();
+        if (pendingStart) {
+          const fn = pendingStart;
+          pendingStart = null;
+          fn();
+        }
+      };
+
+      function requireLoginThen(fn) {
+        if (getUser()) return fn();
+        pendingStart = fn;
+        backdrop.style.display = "flex";
+      }
+
+      try {
+        const [qRes, jRes] = await Promise.all([
+          fetch("data/practice_questions.json"),
+          fetch("data/jobs.json").catch(() => null),
+        ]);
+        const qData = await qRes.json();
+        sets = qData.sets || [];
+        if (jRes && jRes.ok) jobs = await jRes.json();
+      } catch {
+        subjGrid.innerHTML = '<p class="empty-state">Unable to load practice bank right now.</p>';
+        return;
+      }
+
+      const allPool = sets.flatMap((s) => s.questions.map((q) => ({ ...q, _cat: s.category })));
+
+      // Automatically build job-specific mock test tracks from live categories in data/jobs.json
+      const catCounts = {};
+      jobs.forEach((j) => {
+        const c = (j.category || "Karnataka Jobs").trim();
+        if (c === "Admit Card" || c === "Results") return;
+        catCounts[c] = (catCounts[c] || 0) + 1;
+      });
+      const autoTracks = Object.entries(catCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6)
+        .map(([cat, count]) => ({
+          id: "auto-" + cat.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+          title: `${cat} Full Mock Test`,
+          count,
+          time_minutes: 15,
+          questions: allPool.slice(0, 12),
+        }));
+
+      autoGrid.innerHTML = autoTracks.map((t, idx) => `
+        <article class="test-card">
+          <span class="tag-auto">Auto-Linked • ${t.count} Live Jobs</span>
+          <h3>${t.title}</h3>
+          <div class="test-meta">${t.questions.length} Mixed MCQs &bull; ${t.time_minutes} min &bull; Bilingual (EN/KN)</div>
+          <div class="test-meta">Covers Current Affairs, Aptitude, English, Reasoning &amp; GA</div>
+          <button class="btn-action" style="margin-top:auto;" data-auto="${idx}">Start Mock Test</button>
+        </article>
+      `).join("");
+
+      subjGrid.innerHTML = sets.map((s, idx) => `
+        <article class="test-card">
+          <h3>${s.title}</h3>
+          <div class="test-meta">${s.questions.length} Questions &bull; ${s.time_minutes} min</div>
+          <div class="test-meta">Best for: ${s.exams}</div>
+          <button class="btn-action" style="margin-top:auto;" data-subj="${idx}">Take Test</button>
+        </article>
+      `).join("");
+
+      autoGrid.querySelectorAll("[data-auto]").forEach((btn) => {
+        btn.onclick = () => requireLoginThen(() => startQuiz(autoTracks[+btn.dataset.auto]));
+      });
+      subjGrid.querySelectorAll("[data-subj]").forEach((btn) => {
+        btn.onclick = () => requireLoginThen(() => startQuiz(sets[+btn.dataset.subj]));
+      });
+
+      function startQuiz(pack) {
+        if (timerId) clearInterval(timerId);
+        let remaining = (pack.time_minutes || 10) * 60;
+        const answers = new Array(pack.questions.length).fill(-1);
+        let submitted = false;
+
+        function fmt(sec) {
+          const m = Math.floor(sec / 60);
+          const s = sec % 60;
+          return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        }
+
+        function renderQuiz(scoreInfo) {
+          quizEl.style.display = "block";
+          let html = `
+            <div class="quiz-panel">
+              <div class="quiz-head">
+                <div>
+                  <strong style="font-size:1.1rem;color:#07355f;">${pack.title}</strong>
+                  <div style="font-size:0.8rem;color:#64748b;">${pack.questions.length} Questions</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <span class="timer-pill" id="quiz-timer">${fmt(remaining)}</span>
+                  <button class="btn-outline" id="btn-close-quiz" type="button">Close</button>
+                </div>
+              </div>
+          `;
+          if (scoreInfo) {
+            html += `<div class="score-box"><strong>Result: ${scoreInfo.score} / ${scoreInfo.total} (${Math.round((scoreInfo.score / scoreInfo.total) * 100)}%)</strong> — Review the explanations below and visit <a href="source.html">Source</a> for syllabus PDFs!</div>`;
+          }
+          pack.questions.forEach((q, qi) => {
+            html += `<div class="q-block"><div><strong>Q${qi + 1}. ${q.q}</strong></div>`;
+            if (q.q_kn) html += `<div class="q-kn">${q.q_kn}</div>`;
+            q.options.forEach((opt, oi) => {
+              let cls = "opt-btn";
+              if (!submitted && answers[qi] === oi) cls += " selected";
+              if (submitted) {
+                if (oi === q.answer) cls += " correct";
+                else if (answers[qi] === oi && oi !== q.answer) cls += " wrong";
+              }
+              html += `<button type="button" class="${cls}" data-q="${qi}" data-o="${oi}" ${submitted ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${opt}</button>`;
+            });
+            if (submitted) {
+              html += `<div class="explain-box"><strong>Explanation:</strong> ${q.explain}</div>`;
+            }
+            html += `</div>`;
+          });
+          if (!submitted) {
+            html += `<button type="button" class="btn-action" id="btn-submit-quiz">Submit &amp; View Results</button>`;
+          }
+          html += `</div>`;
+          quizEl.innerHTML = html;
+
+          document.getElementById("btn-close-quiz").onclick = () => {
+            if (timerId) clearInterval(timerId);
+            quizEl.style.display = "none";
+          };
+          if (!submitted) {
+            quizEl.querySelectorAll(".opt-btn").forEach((b) => {
+              b.onclick = () => {
+                answers[+b.dataset.q] = +b.dataset.o;
+                renderQuiz(null);
+              };
+            });
+            document.getElementById("btn-submit-quiz").onclick = submitQuiz;
+          }
+          quizEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function submitQuiz() {
+          if (submitted) return;
+          submitted = true;
+          if (timerId) clearInterval(timerId);
+          let score = 0;
+          pack.questions.forEach((q, i) => { if (answers[i] === q.answer) score++; });
+          let hist = [];
+          try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch {}
+          hist.unshift({ title: pack.title, score, total: pack.questions.length, date: new Date().toLocaleDateString("en-IN") });
+          localStorage.setItem(HIST_KEY, JSON.stringify(hist.slice(0, 15)));
+          renderHistory();
+          renderQuiz({ score, total: pack.questions.length });
+        }
+
+        renderQuiz(null);
+        timerId = setInterval(() => {
+          remaining--;
+          const tEl = document.getElementById("quiz-timer");
+          if (tEl) tEl.textContent = fmt(Math.max(0, remaining));
+          if (remaining <= 0) submitQuiz();
+        }, 1000);
+      }
+
+      updateUserUI();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>

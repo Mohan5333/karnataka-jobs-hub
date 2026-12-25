@@ -1,0 +1,205 @@
+{
+  "updated": "2026-12-25",
+  "note": "100% original copyright-free MCQ practice bank crafted for Karnataka & Central Govt competitive exams.",
+  "sets": [
+    {
+      "id": "current-affairs",
+      "title": "Current Affairs / ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು",
+      "category": "Current Affairs",
+      "exams": "KPSC, KAS, KEA, Railway RRB, Bank, SSC, Police",
+      "time_minutes": 8,
+      "questions": [
+        {
+          "q": "Which constitutional body conducts elections to the Parliament and State Legislatures in India?",
+          "q_kn": "ಭಾರತದಲ್ಲಿ ಸಂಸತ್ತು ಮತ್ತು ರಾಜ್ಯ ವಿಧಾನಮಂಡಲಗಳಿಗೆ ಚುನಾವಣೆಗಳನ್ನು ನಡೆಸುವ ಸಾಂವಿಧಾನಿಕ ಸಂಸ್ಥೆ ಯಾವುದು?",
+          "options": ["Finance Commission", "Election Commission of India", "NITI Aayog", "Supreme Court"],
+          "answer": 1,
+          "explain": "Under Article 324, the Election Commission of India conducts Parliament and State Assembly elections."
+        },
+        {
+          "q": "Which city hosts the main campus of the Indian Institute of Science (IISc)?",
+          "q_kn": "ಭಾರತೀಯ ವಿಜ್ಞಾನ ಸಂಸ್ಥೆ (IISc) ಯಾವ ನಗರದಲ್ಲಿದೆ?",
+          "options": ["Mysuru", "Bengaluru", "Pune", "Chennai"],
+          "answer": 1,
+          "explain": "IISc is located in Bengaluru, Karnataka, founded in 1909."
+        },
+        {
+          "q": "Which mission of ISRO achieved the first soft landing near the Moon's south polar region?",
+          "q_kn": "ಚಂದ್ರನ ದಕ್ಷಿಣ ಧ್ರುವ ಪ್ರದೇಶದ ಬಳಿ ಮೊದಲ ಬಾರಿಗೆ ಯಶಸ್ವಿಯಾಗಿ ಇಳಿದ ಇಸ್ರೋ ಮಿಷನ್ ಯಾವುದು?",
+          "options": ["Chandrayaan-1", "Chandrayaan-2", "Chandrayaan-3", "Aditya-L1"],
+          "answer": 2,
+          "explain": "Chandrayaan-3's Vikram lander achieved India's historic lunar south-pole landing on 23 August 2023."
+        },
+        {
+          "q": "Which national mission focuses on studying the Sun from Lagrange Point L1?",
+          "q_kn": "ಸೂರ್ಯನ ಅಧ್ಯಯನಕ್ಕಾಗಿ ಇಸ್ರೋ ಉಡಾವಣೆ ಮಾಡಿದ ಮಿಷನ್ ಯಾವುದು?",
+          "options": ["Gaganyaan", "Aditya-L1", "Mangalyaan", "Astrosat"],
+          "answer": 1,
+          "explain": "Aditya-L1 is India's first space-based solar observatory positioned near the Sun–Earth L1 point."
+        }
+      ]
+    },
+    {
+      "id": "quant-aptitude",
+      "title": "Quantitative Aptitude / ಕ್ವಾಂಟಿಟೇಟಿವ್ ಆಪ್ಟಿಟ್ಯೂಡ್",
+      "category": "Quantitative Aptitude",
+      "exams": "KPSC, Railway RRB, Bank IBPS, SSC",
+      "time_minutes": 10,
+      "questions": [
+        {
+          "q": "A train 240 m long crosses a pole in 12 seconds. What is its speed in km/h?",
+          "q_kn": "240 ಮೀಟರ್ ಉದ್ದದ ರೈಲು ಒಂದು ಕಂಬವನ್ನು 12 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ದಾಟುತ್ತದೆ. ಅದರ ವೇಗ km/h ನಲ್ಲಿ ಎಷ್ಟು?",
+          "options": ["60 km/h", "72 km/h", "80 km/h", "54 km/h"],
+          "answer": 1,
+          "explain": "Speed = 240 / 12 = 20 m/s. Multiply by 18/5 => 72 km/h."
+        },
+        {
+          "q": "If 20% of a number is 45, what is 60% of the same number?",
+          "q_kn": "ಒಂದು ಸಂಖ್ಯೆಯ 20% ಬೆಲೆ 45 ಆದರೆ, ಅದೇ ಸಂಖ್ಯೆಯ 60% ಎಷ್ಟು?",
+          "options": ["90", "120", "135", "180"],
+          "answer": 2,
+          "explain": "60% is 3 times 20%, so 45 × 3 = 135."
+        },
+        {
+          "q": "Find the simple interest on ₹5,000 at 8% per annum for 3 years.",
+          "q_kn": "₹5,000 ಮೊತ್ತಕ್ಕೆ ವಾರ್ಷಿಕ 8% ಬಡ್ಡಿದರದಲ್ಲಿ 3 ವರ್ಷಗಳ ಸರಳ ಬಡ್ಡಿ ಎಷ್ಟು?",
+          "options": ["₹1,000", "₹1,200", "₹1,400", "₹1,500"],
+          "answer": 1,
+          "explain": "SI = (5000 × 8 × 3) / 100 = ₹1,200."
+        },
+        {
+          "q": "The average of five consecutive odd numbers is 27. What is the largest number?",
+          "q_kn": "ಐದು ಅನುಕ್ರಮ ಬೆಸ ಸಂಖ್ಯೆಗಳ ಸರಾಸರಿ 27. ಅವುಗಳಲ್ಲಿ ಅತ್ಯಂತ ದೊಡ್ಡ ಸಂಖ್ಯೆ ಯಾವುದು?",
+          "options": ["29", "31", "33", "35"],
+          "answer": 1,
+          "explain": "The 5 numbers are 23, 25, 27, 29, 31. Largest = 31."
+        },
+        {
+          "q": "A shopkeeper buys a book for ₹400 and sells it for ₹460. What is the profit percentage?",
+          "q_kn": "ಒಬ್ಬ ವ್ಯಾಪಾರಿ ₹400ಕ್ಕೆ ಪುಸ್ತಕ ಖರೀದಿಸಿ ₹460ಕ್ಕೆ ಮಾರುತ್ತಾನೆ. ಲಾಭದ ಶೇಕಡಾವಾರು ಎಷ್ಟು?",
+          "options": ["12%", "15%", "18%", "20%"],
+          "answer": 1,
+          "explain": "Profit = ₹60. Profit % = (60 / 400) × 100 = 15%."
+        }
+      ]
+    },
+    {
+      "id": "english-grammar",
+      "title": "General English / ಸಾಮಾನ್ಯ ಇಂಗ್ಲಿಷ್",
+      "category": "English",
+      "exams": "Bank IBPS/SBI, SSC, KPSC FDA/SDA, Police PSI",
+      "time_minutes": 8,
+      "questions": [
+        {
+          "q": "Choose the correct synonym of 'Diligent':",
+          "q_kn": "'Diligent' ಪದದ ಸಮನಾರ್ಥಕ ಪದವನ್ನು ಆಯ್ಕೆಮಾಡಿ:",
+          "options": ["Lazy", "Hardworking", "Careless", "Silent"],
+          "answer": 1,
+          "explain": "'Diligent' means showing careful, steady effort — hardworking."
+        },
+        {
+          "q": "Fill in the blank: She is interested ____ learning Kannada.",
+          "q_kn": "ಖಾಲಿ ಜಾಗ ಭರ್ತಿ ಮಾಡಿ: She is interested ____ learning Kannada.",
+          "options": ["on", "at", "in", "for"],
+          "answer": 2,
+          "explain": "The correct preposition paired with 'interested' is 'in'."
+        },
+        {
+          "q": "Choose the antonym of 'Scarce':",
+          "q_kn": "'Scarce' ಪದದ ವಿರುದ್ಧಾರ್ಥಕ ಪದವನ್ನು ಆಯ್ಕೆಮಾಡಿ:",
+          "options": ["Rare", "Abundant", "Tiny", "Weak"],
+          "answer": 1,
+          "explain": "'Scarce' means insufficient/rare; its opposite is 'Abundant' (plentiful)."
+        },
+        {
+          "q": "Identify the correctly spelled word:",
+          "q_kn": "ಸರಿಯಾದ ಕಾಗುಣಿತ ಇರುವ ಪದವನ್ನು ಗುರುತಿಸಿ:",
+          "options": ["Goverment", "Government", "Guvornmant", "Governament"],
+          "answer": 1,
+          "explain": "The correct spelling is 'Government' (includes the letter 'n' after 'r')."
+        }
+      ]
+    },
+    {
+      "id": "general-awareness",
+      "title": "General Awareness & Karnataka GK / ಸಾಮಾನ್ಯ ಅರಿವು",
+      "category": "General Awareness",
+      "exams": "KPSC FDA/SDA/KAS, KEA, Police PSI/PC, Railway",
+      "time_minutes": 10,
+      "questions": [
+        {
+          "q": "Which river forms the famous Jog Falls in Shivamogga district?",
+          "q_kn": "ಶಿವಮೊಗ್ಗ ಜಿಲ್ಲೆಯ ಪ್ರಸಿದ್ಧ ಜೋಗ ಜಲಪಾತ ಯಾವ ನದಿಯಿಂದ ಉಂಟಾಗಿದೆ?",
+          "options": ["Kaveri", "Sharavathi", "Tungabhadra", "Krishna"],
+          "answer": 1,
+          "explain": "Jog Falls is formed by the Sharavathi River in Sagar taluk, Shivamogga."
+        },
+        {
+          "q": "When was Mysore state officially renamed 'Karnataka'?",
+          "q_kn": "ಮೈಸೂರು ರಾಜ್ಯಕ್ಕೆ ಅಧಿಕೃತವಾಗಿ 'ಕರ್ನಾಟಕ' ಎಂದು ನಾಮಕರಣ ಮಾಡಿದ ವರ್ಷ ಯಾವುದು?",
+          "options": ["1 November 1956", "1 November 1973", "15 August 1970", "26 January 1975"],
+          "answer": 1,
+          "explain": "Mysore state was unified on 1 Nov 1956 and renamed Karnataka on 1 Nov 1973."
+        },
+        {
+          "q": "Who was the first Jnanpith Award winner in Kannada literature?",
+          "q_kn": "ಕನ್ನಡ ಸಾಹಿತ್ಯದಲ್ಲಿ ಮೊದಲ ಜ್ಞಾನಪೀಠ ಪ್ರಶಸ್ತಿ ಪಡೆದವರು ಯಾರು?",
+          "options": ["D. R. Bendre", "Kuvempu", "Shivaram Karanth", "Girish Karnad"],
+          "answer": 1,
+          "explain": "Kuvempu received the first Kannada Jnanpith Award (1967) for 'Sri Ramayana Darshanam'."
+        },
+        {
+          "q": "Which Article of the Indian Constitution guarantees Right to Equality?",
+          "q_kn": "ಭಾರತ ಸಂವಿಧಾನದ ಯಾವ ವಿಧಿಗಳು 'ಸಮಾನತೆಯ ಹಕ್ಕು' ನೀಡುತ್ತವೆ?",
+          "options": ["Articles 14–18", "Articles 19–22", "Articles 25–28", "Article 32"],
+          "answer": 0,
+          "explain": "Articles 14 to 18 guarantee the Right to Equality."
+        },
+        {
+          "q": "What is the SI unit of electric current?",
+          "q_kn": "ವಿದ್ಯುತ್ ಪ್ರವಾಹದ SI ಏಕಮಾನ ಯಾವುದು?",
+          "options": ["Volt", "Ohm", "Ampere", "Watt"],
+          "answer": 2,
+          "explain": "Electric current is measured in Amperes (A)."
+        }
+      ]
+    },
+    {
+      "id": "reasoning-basics",
+      "title": "Logical Reasoning / ತಾರ್ಕಿಕ ಸಾಮರ್ಥ್ಯ",
+      "category": "Reasoning",
+      "exams": "Bank, SSC, Railway RRB, KPSC, Police",
+      "time_minutes": 8,
+      "questions": [
+        {
+          "q": "Complete the number series: 2, 6, 12, 20, 30, ?",
+          "q_kn": "ಸಂಖ್ಯಾ ಸರಣಿಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ: 2, 6, 12, 20, 30, ?",
+          "options": ["38", "40", "42", "44"],
+          "answer": 2,
+          "explain": "Differences increase by 2: +4, +6, +8, +10, +12 => 30 + 12 = 42."
+        },
+        {
+          "q": "If CAT is coded as 24 and DOG as 26, what is BAT coded as? (A=1..Z=26)",
+          "q_kn": "A=1..Z=26 ಪ್ರಕಾರ CAT=24, DOG=26 ಆದರೆ BAT ಎಷ್ಟು?",
+          "options": ["21", "22", "23", "25"],
+          "answer": 2,
+          "explain": "B(2) + A(1) + T(20) = 23."
+        },
+        {
+          "q": "A man walks 5 km North, turns right and walks 5 km, then turns right and walks 5 km. Which direction is he facing now?",
+          "q_kn": "ಒಬ್ಬ ವ್ಯಕ್ತಿ ಉತ್ತರಕ್ಕೆ 5 km ನಡೆದು, ಬಲಕ್ಕೆ ತಿರುಗಿ 5 km ನಡೆದು, ಮತ್ತೆ ಬಲಕ್ಕೆ ತಿರುಗಿ 5 km ನಡೆದರೆ, ಈಗ ಯಾವ ದಿಕ್ಕಿಗೆ ಮುಖ ಮಾಡಿದ್ದಾನೆ?",
+          "options": ["North", "East", "South", "West"],
+          "answer": 2,
+          "explain": "North -> right (East) -> right (South). He faces South."
+        },
+        {
+          "q": "Find the odd one out: Apple, Mango, Carrot, Banana",
+          "q_kn": "ಭಿನ್ನವಾದುದನ್ನು ಆರಿಸಿ: Apple, Mango, Carrot, Banana",
+          "options": ["Apple", "Mango", "Carrot", "Banana"],
+          "answer": 2,
+          "explain": "Carrot is a vegetable; the others are fruits."
+        }
+      ]
+    }
+  ]
+}

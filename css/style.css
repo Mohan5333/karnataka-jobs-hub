@@ -285,8 +285,10 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
   border: 1px solid rgba(255, 255, 255, 0.2);
   transition: background 0.15s ease;
 }
-.main-nav a:hover {
-  background: rgba(255, 255, 255, 0.25);
+.main-nav a:hover,
+.main-nav a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.55);
   text-decoration: none;
 }
 
