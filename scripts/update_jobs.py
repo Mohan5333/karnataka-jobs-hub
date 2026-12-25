@@ -1134,6 +1134,47 @@ def post_to_telegram(job: dict[str, Any], site_url: str, png_path: Path | None =
         print(f"[WARN] Telegram post failed for {job['slug']}: {exc}", file=sys.stderr)
 
 
+def post_daily_quiz_to_telegram(site_url: str) -> None:
+    """Posts today's Daily Quiz & Mock Tests alert to Telegram once per day."""
+    bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not bot_token or not chat_id or requests is None:
+        return
+    today = dt.date.today().isoformat()
+    marker = DATA_DIR / ".last_quiz_tg_date"
+    if marker.exists() and marker.read_text(encoding="utf-8").strip() == today:
+        return
+    quiz_path = DATA_DIR / "daily-quiz.json"
+    title = "Daily Current Affairs & Karnataka GK Quiz"
+    if quiz_path.exists():
+        try:
+            sets = json.loads(quiz_path.read_text(encoding="utf-8")).get("sets", [])
+            if sets:
+                title = sets[0].get("title", title)
+        except Exception:
+            pass
+    text = (
+        f"🧠 <b>{html.escape(title)}</b>\n\n"
+        f"📝 10 bilingual EN/KN questions with timer &amp; instant explanations!\n"
+        f"👉 <a href=\"{site_url}/daily-quiz.html\">Attempt Daily Quiz</a>\n"
+        f"🎯 <a href=\"{site_url}/mock-tests.html\">Free Mock Tests (KPSC / RRB / Police)</a>\n"
+        f"📰 <a href=\"{site_url}/current-affairs.html\">Current Affairs &amp; Study Guides</a>"
+    )
+    try:
+        resp = requests.post(
+            f"https://api.telegram.org/bot{bot_token}/sendMessage",
+            json={"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": False},
+            timeout=15,
+        )
+        if resp.ok:
+            marker.write_text(today + "\n", encoding="utf-8")
+            print(f"[OK] Telegram daily quiz posted for {today}")
+        else:
+            print(f"[WARN] Telegram daily quiz HTTP {resp.status_code}: {resp.text[:200]}", file=sys.stderr)
+    except Exception as exc:
+        print(f"[WARN] Telegram daily quiz post failed: {exc}", file=sys.stderr)
+
+
 def rebuild_sitemap(jobs: list[dict[str, Any]], site_url: str) -> None:
     today = dt.date.today().isoformat()
     static_pages = [
@@ -1372,6 +1413,7 @@ def main() -> int:
     JOBS_JSON.write_text(json.dumps(existing_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     rebuild_sitemap(existing_jobs, site_url)
+    post_daily_quiz_to_telegram(site_url)
     print(f"[OK] Added {new_count} new jobs. Total jobs: {len(existing_jobs)}. Rebuilt HTML pages & sitemap.xml.")
     return 0
 
