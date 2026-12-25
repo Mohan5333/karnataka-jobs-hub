@@ -1,0 +1,8 @@
+name = "karnatakajobshub"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "karnataka-jobs-db"
+database_id = "a8df4029-399c-4ff4-91f2-7bf5f9e2e41d"
