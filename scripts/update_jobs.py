@@ -702,6 +702,22 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         primary_action_label = "Apply Online"
         primary_btn_text = "Click Here &rarr;"
 
+    if cat_low in ("railway", "central board", "central jobs", "bank", "postal"):
+        mock_anchor = "rrb-ssc-maths-reasoning"
+        mock_label = "Railway RRB / SSC Maths & Reasoning Mock"
+    elif cat_low in ("police", "kea"):
+        mock_anchor = "ksp-police-kea-gk"
+        mock_label = "Karnataka Police & KEA GK Mock"
+    else:
+        mock_anchor = "kpsc-fda-sda-gs"
+        mock_label = "KPSC FDA / SDA / KAS Mini Mock"
+
+    study_pdf_item = (
+        f'<li><a href="{pdf_esc}" target="_blank" rel="noopener noreferrer nofollow"><strong>Official Notification / Exam Details PDF</strong></a> (direct download)</li>'
+        if has_direct_pdf
+        else f'<li><a href="{link_esc}" target="_blank" rel="noopener noreferrer nofollow"><strong>Official Recruitment Portal / Notice</strong></a> (verify official PDF &amp; syllabus)</li>'
+    )
+
     cat_url = f"{site_url}/category.html?cat={html.escape(job.get('category', 'Karnataka Jobs').replace(' ', '+'))}"
     img_url = f"{site_url}/images/{slug}.{og_img_ext}"
     ld_json = json.dumps(
@@ -871,6 +887,21 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
       </ol>
 
       <div class="ad-slot" data-ad-slot="inArticleMid"></div>
+
+      <section class="cta-box" aria-label="Study Materials and Practice">
+        <h3>Study Materials &amp; Free Practice / ಅಧ್ಯಯನ ಸಾಮಗ್ರಿ ಮತ್ತು ಅಭ್ಯಾಸ</h3>
+        <ul class="steps-list" style="margin-bottom:12px;">
+          {study_pdf_item}
+          <li><a href="../mock-tests.html#{mock_anchor}"><strong>{mock_label}</strong></a> &mdash; timed bilingual EN/KN practice</li>
+          <li><a href="../daily-quiz.html"><strong>Today's Daily Quiz (10 Qs)</strong></a> &mdash; Karnataka GK, Current Affairs, Polity &amp; Maths</li>
+          <li><a href="../current-affairs.html"><strong>Exam Study Guides &amp; Current Affairs Digest</strong></a> &mdash; quick revision notes</li>
+        </ul>
+        <div class="cta-buttons">
+          <a class="btn btn-primary" href="../mock-tests.html#{mock_anchor}">Start Mock Test &rarr;</a>
+          <a class="btn btn-secondary" href="../daily-quiz.html">Daily Quiz</a>
+          <a class="btn btn-secondary" href="../archive.html">Monthly Archive</a>
+        </div>
+      </section>
 
       <h2>Important Links / ಪ್ರಮುಖ ಲಿಂಕ್‌ಗಳು</h2>
       <div class="table-wrap">
