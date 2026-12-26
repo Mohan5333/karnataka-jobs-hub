@@ -3,8 +3,12 @@
   "active_count": 300,
   "months": [
     {
+      "month": "2026-11",
+      "count": 10
+    },
+    {
       "month": "2026-10",
-      "count": 20
+      "count": 24
     },
     {
       "month": "2026-09",
@@ -12,11 +16,11 @@
     },
     {
       "month": "2026-08",
-      "count": 12
+      "count": 13
     },
     {
       "month": "2026-07",
-      "count": 9
+      "count": 10
     },
     {
       "month": "2026-06",
@@ -35,11 +39,23 @@
       "count": 2
     },
     {
+      "month": "2026-02",
+      "count": 1
+    },
+    {
+      "month": "2026-01",
+      "count": 1
+    },
+    {
       "month": "2025-05",
       "count": 1
     },
     {
       "month": "2025-01",
+      "count": 1
+    },
+    {
+      "month": "1970-01",
       "count": 1
     }
   ]
