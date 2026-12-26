@@ -22,6 +22,11 @@
   <meta name="twitter:image" content="https://karnatakajobshub.pages.dev/images/kjh-icon.png" />
   <link rel="icon" type="image/png" href="images/kjh-icon.png" />
   <link rel="apple-touch-icon" href="images/kjh-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b4f8c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="KA Jobs Hub" />
   <link rel="stylesheet" href="css/style.css?v=20261231c" />
   <script type="application/ld+json">
   {
@@ -347,5 +352,12 @@
   <script src="js/ads-config.js?v=20261231d"></script>
   <script src="js/ads-loader.js?v=20261231d"></script>
   <script src="js/app.js?v=20261231b"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
