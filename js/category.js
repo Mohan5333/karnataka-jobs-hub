@@ -8,7 +8,7 @@
       .replace(/"/g, '&quot;');
 
   const params = new URLSearchParams(window.location.search);
-  const cat = (params.get('cat') || '').trim();
+  const cat = (params.get('cat') || document.body.getAttribute('data-default-cat') || '').trim();
   const edu = (params.get('edu') || '').trim();
   const state = (params.get('state') || '').trim();
   const q = (params.get('q') || '').trim();
@@ -58,6 +58,8 @@
         } else if (cLow === 'results') {
           if (!(catStr === 'results' || /(result|merit list|selection list|score ?card|cutoff|cut off)/.test(hay))) return false;
         } else if (cLow === 'karnataka jobs') {
+          const isCentralOnly = /\b(rrb|rrc|railway|ntpc|ssc|upsc|ibps|sbi|rbi|nabard|crpf|bsf|cisf|army|navy|air force|agniveer)\b/.test(hay);
+          if (isCentralOnly) return false;
           if (j.state !== 'Karnataka' && !['KPSC', 'KEA', 'Teacher', 'Police', 'Upcoming Jobs'].includes(j.category)) return false;
         } else if (cLow === 'kea') {
           if (!(catStr === 'kea' || /\b(kea|kset|pgcet|kcet|karnataka examinations authority)\b/.test(hay))) return false;

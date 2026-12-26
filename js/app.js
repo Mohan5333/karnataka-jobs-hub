@@ -38,7 +38,11 @@
       return /(upcoming|expected|notification soon|soon\?|to be released|to be announced|shortly|approved|aims to|fast-track|may release|likely to|next month|tentative|activates|exam calendar|calendar 2027|recruitment soon)/.test(hay);
     };
 
-    const kaJobs = jobs.filter((j) => j.state === 'Karnataka' || ['KPSC', 'KEA', 'Karnataka Jobs', 'Teacher', 'Police'].includes(j.category));
+    const isCentralOnly = (j) => {
+      const hay = `${j.category || ''} ${j.organization || ''} ${j.title || ''}`.toLowerCase();
+      return /\b(rrb|rrc|railway|ntpc|ssc|upsc|ibps|sbi|rbi|nabard|crpf|bsf|cisf|army|navy|air force|agniveer|ntpc limited)\b/.test(hay);
+    };
+    const kaJobs = jobs.filter((j) => !isCentralOnly(j) && (j.state === 'Karnataka' || ['KPSC', 'KEA', 'Karnataka Jobs', 'Teacher', 'Police'].includes(j.category)));
     const upcomingJobs = jobs.filter(isUpcoming);
     const admitJobs = jobs.filter((j) => {
       const hay = `${j.category || ''} ${j.title || ''}`.toLowerCase();
@@ -49,7 +53,17 @@
       return String(j.category || '').toLowerCase() === 'results' || /(result|merit list|selection list|score ?card|cutoff|cut off)/.test(hay);
     });
 
-    if (totalEl) totalEl.textContent = jobs.length;
+    // Lifetime total includes archived monthly posts so the counter grows indefinitely!
+    let archivedCount = 0;
+    try {
+      const archRes = await fetch('data/archive-index.json', { cache: 'no-store' });
+      if (archRes.ok) {
+        const archData = await archRes.json();
+        archivedCount = (archData.months || []).reduce((sum, m) => sum + (Number(m.count) || 0), 0);
+      }
+    } catch (e) {}
+
+    if (totalEl) totalEl.textContent = jobs.length + archivedCount;
     if (kaEl) kaEl.textContent = kaJobs.length;
     if (upcomingEl) upcomingEl.textContent = upcomingJobs.length;
     if (admitEl) admitEl.textContent = admitJobs.length;
