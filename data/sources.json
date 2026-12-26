@@ -2,7 +2,7 @@
   "site_url": "https://karnatakajobshub.pages.dev",
   "site_name": "Karnataka Jobs Hub",
   "max_items_per_feed": 10,
-  "max_total_jobs": 300,
+  "max_total_jobs": 5000,
   "feeds": [
     {
       "name": "Upcoming Karnataka Govt Jobs",

@@ -842,7 +842,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         <a href="../category.html?cat=Karnataka+Jobs">Karnataka Jobs</a>
         <a href="../category.html?cat=KEA">KEA</a>
         <a href="../category.html?cat=KPSC">KPSC</a>
-        <a href="../category.html?cat=Central+Board">Central Board</a>
+        <a href="../category.html?cat=Central+Board">Central Govt</a>
         <a href="../category.html?cat=Railway">Railway Jobs</a>
         <a href="../category.html?cat=Admit+Card">Admit Card</a>
         <a href="../category.html?cat=Results">Results</a>
