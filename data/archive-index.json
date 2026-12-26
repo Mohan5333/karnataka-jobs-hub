@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "active_count": 300,
   "months": [
     {
       "month": "2026-10",
-      "count": 17
+      "count": 20
     },
     {
       "month": "2026-09",
-      "count": 11
+      "count": 12
     },
     {
       "month": "2026-08",
@@ -16,18 +16,22 @@
     },
     {
       "month": "2026-07",
-      "count": 7
+      "count": 9
     },
     {
       "month": "2026-06",
-      "count": 3
+      "count": 6
     },
     {
       "month": "2026-05",
-      "count": 2
+      "count": 3
     },
     {
       "month": "2026-04",
+      "count": 2
+    },
+    {
+      "month": "2026-03",
       "count": 2
     },
     {
