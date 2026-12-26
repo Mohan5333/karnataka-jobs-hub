@@ -53,7 +53,12 @@
       return String(j.category || '').toLowerCase() === 'results' || /(result|merit list|selection list|score ?card|cutoff|cut off)/.test(hay);
     });
 
-    // Lifetime total includes archived monthly posts so the counter grows indefinitely!
+    // Real-time IST date (YYYY-MM-DD) so "Today's Updates" resets every midnight India time!
+    const nowIST = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    const todayIST = `${nowIST.getFullYear()}-${String(nowIST.getMonth() + 1).padStart(2, '0')}-${String(nowIST.getDate()).padStart(2, '0')}`;
+    const todaysJobs = jobs.filter((j) => String(j.posted_date || '').slice(0, 10) === todayIST);
+
+    // Lifetime total includes archived monthly posts so the total never stops climbing
     let archivedCount = 0;
     try {
       const archRes = await fetch('data/archive-index.json', { cache: 'no-store' });
@@ -63,7 +68,9 @@
       }
     } catch (e) {}
 
-    if (totalEl) totalEl.textContent = jobs.length + archivedCount;
+    if (totalEl) totalEl.textContent = todaysJobs.length;
+    const lifeEl = document.getElementById('stat-lifetime');
+    if (lifeEl) lifeEl.textContent = `Total: ${jobs.length + archivedCount}`;
     if (kaEl) kaEl.textContent = kaJobs.length;
     if (upcomingEl) upcomingEl.textContent = upcomingJobs.length;
     if (admitEl) admitEl.textContent = admitJobs.length;
@@ -183,4 +190,6 @@
   }
 
   init();
+  // Auto-refresh live counts & table every 5 minutes without needing a manual reload
+  setInterval(init, 5 * 60 * 1000);
 })();

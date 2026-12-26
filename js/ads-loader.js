@@ -209,13 +209,26 @@
     if (sidebar && list.length) {
       const box = document.createElement('div');
       box.className = 'card sidebar-card';
+      box.style.borderLeft = '4px solid #f59e0b';
       box.innerHTML = `
         <h3>${esc(cfg.affiliates.heading || 'Recommended Study Books')}</h3>
-        <ul class="sidebar-links">
-          ${list.map((it) => `<li><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer sponsored nofollow">${esc(it.title)} &rarr;</a></li>`).join('')}
-        </ul>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${list.map((it) => `
+            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:8px 10px;">
+              <div style="font-size:0.84rem;font-weight:600;color:#1e293b;margin-bottom:5px;">${esc(it.title)}</div>
+              <a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer sponsored nofollow" style="display:inline-block;background:#f59e0b;color:#111827;font-size:0.78rem;font-weight:700;padding:5px 10px;border-radius:5px;text-decoration:none;">Buy on Amazon &rarr;</a>
+            </div>
+          `).join('')}
+        </div>
+        <p style="font-size:0.70rem;color:#64748b;margin:8px 0 0;">As an Amazon Associate, we may earn from qualifying purchases.</p>
       `;
-      sidebar.appendChild(box);
+      // Place prominently near top of sidebar (after the ad slot if present) so visitors see the button immediately!
+      const firstCard = sidebar.querySelector('.sidebar-card');
+      if (firstCard) {
+        sidebar.insertBefore(box, firstCard);
+      } else {
+        sidebar.prepend(box);
+      }
     }
   }
 })();
