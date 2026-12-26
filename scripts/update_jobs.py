@@ -981,6 +981,10 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
               <td><a class="link-pill link-pill-green" href="{link_esc}" target="_blank" rel="noopener noreferrer nofollow">Visit Official Site</a></td>
             </tr>{news_source_row}
             <tr>
+              <td><strong>Join WhatsApp Channel</strong></td>
+              <td><a class="link-pill link-pill-green" href="https://whatsapp.com/channel/0029VbCE3UF4o7qNvf3mBLOB" target="_blank" rel="noopener noreferrer">Follow for Instant Alerts &rarr;</a></td>
+            </tr>
+            <tr>
               <td><strong>Share Job Alert</strong></td>
               <td>
                 <a class="link-pill link-pill-green" href="https://api.whatsapp.com/send?text={html.escape(job['title'])}%20-%20{canonical}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
