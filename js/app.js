@@ -68,13 +68,28 @@
       }
     } catch (e) {}
 
+    const isToday = (j) => String(j.posted_date || '').slice(0, 10) === todayIST;
+    const todayKa = kaJobs.filter(isToday);
+    const todayUpcoming = upcomingJobs.filter(isToday);
+    const todayAdmit = admitJobs.filter(isToday);
+    const todayResult = resultJobs.filter(isToday);
+
     if (totalEl) totalEl.textContent = todaysJobs.length;
+    if (kaEl) kaEl.textContent = todayKa.length;
+    if (upcomingEl) upcomingEl.textContent = todayUpcoming.length;
+    if (admitEl) admitEl.textContent = todayAdmit.length;
+    if (resultEl) resultEl.textContent = todayResult.length;
+
     const lifeEl = document.getElementById('stat-lifetime');
+    const kaTotEl = document.getElementById('stat-ka-total');
+    const upTotEl = document.getElementById('stat-upcoming-total');
+    const adTotEl = document.getElementById('stat-admit-total');
+    const reTotEl = document.getElementById('stat-results-total');
     if (lifeEl) lifeEl.textContent = `Total: ${jobs.length + archivedCount}`;
-    if (kaEl) kaEl.textContent = kaJobs.length;
-    if (upcomingEl) upcomingEl.textContent = upcomingJobs.length;
-    if (admitEl) admitEl.textContent = admitJobs.length;
-    if (resultEl) resultEl.textContent = resultJobs.length;
+    if (kaTotEl) kaTotEl.textContent = `Total: ${kaJobs.length}`;
+    if (upTotEl) upTotEl.textContent = `Total: ${upcomingJobs.length}`;
+    if (adTotEl) adTotEl.textContent = `Total: ${admitJobs.length}`;
+    if (reTotEl) reTotEl.textContent = `Total: ${resultJobs.length}`;
 
     // Quick Highlight Boxes (FreeJobAlert style)
     const boxesEl = document.getElementById('quick-boxes');
@@ -190,6 +205,6 @@
   }
 
   init();
-  // Auto-refresh live counts & table every 5 minutes without needing a manual reload
-  setInterval(init, 5 * 60 * 1000);
+  // Auto-refresh live IST daily counts & job listings every 60 seconds
+  setInterval(init, 60 * 1000);
 })();
