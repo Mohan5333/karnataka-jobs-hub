@@ -847,8 +847,6 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         <a href="../admit-cards.html">Admit Card</a>
         <a href="../results.html">Results</a>
         <a href="../upcoming-jobs.html">Upcoming Jobs</a>
-        <a href="../source.html">Source</a>
-        <a href="../practice.html">Practice</a>
       </nav>
     </div>
   </header>
