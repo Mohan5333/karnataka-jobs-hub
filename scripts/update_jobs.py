@@ -95,11 +95,15 @@ def decode_google_news_url(gnews_url: str) -> str:
     return gnews_url
 
 
-# Only keep official PDF pages reachable without US-runner geo-timeouts
+# Verified official government portals for direct .pdf notifications
 OFFICIAL_PDF_PAGES = [
     ("KEA", "Karnataka Examinations Authority (KEA)", "Karnataka", "https://cetonline.karnataka.gov.in/kea/"),
     ("KPSC", "Karnataka Public Service Commission (KPSC)", "Karnataka", "https://kpsc.kar.nic.in/"),
     ("Police", "Karnataka State Police (KSP)", "Karnataka", "https://recruitment.ksp.gov.in/"),
+    ("Teacher", "Karnataka School Education Department", "Karnataka", "https://schooleducation.karnataka.gov.in/"),
+    ("Railway", "Railway Recruitment Board (RRB Bengaluru)", "Karnataka", "https://www.rrbbnc.gov.in/"),
+    ("Central Board", "Union Public Service Commission (UPSC)", "All India", "https://upsc.gov.in/whats-new"),
+    ("Central Board", "Staff Selection Commission (SSC)", "All India", "https://ssc.gov.in/"),
 ]
 
 
@@ -458,7 +462,8 @@ def infer_org(title: str) -> str:
         ("EDUCATION", "Karnataka Education Department"),
     ]
     for key, val in mapping:
-        if key in t:
+        # Whole-word match prevents false hits like "POST" inside "POSTS" or "SSC" inside "UPESSC"
+        if re.search(rf"\b{re.escape(key)}\b", t):
             return val
     return "Government of Karnataka / Central Govt"
 
@@ -842,9 +847,8 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         <a href="../category.html?cat=Admit+Card">Admit Card</a>
         <a href="../category.html?cat=Results">Results</a>
         <a href="../category.html?cat=Upcoming+Jobs">Upcoming Jobs</a>
-        <a href="../daily-quiz.html">Daily Quiz</a>
-        <a href="../mock-tests.html">Mock Tests</a>
-        <a href="../current-affairs.html">Current Affairs</a>
+        <a href="../source.html">Source</a>
+        <a href="../practice.html">Practice</a>
       </nav>
     </div>
   </header>
@@ -870,7 +874,17 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
 
       <div class="ad-slot" data-ad-slot="inArticleTop"></div>
 
-      <h2>Quick Overview / ಪ್ರಮುಖ ವಿವರಗಳು</h2>
+      <nav class="pill-bar" style="justify-content:flex-start;margin:12px 0 14px;" aria-label="Jump to Section">
+        <a class="pill" style="background:#0b4f8c;color:#fff;border-color:#0b4f8c;" href="#important-links">Important Links / PDF</a>
+        <a class="pill" href="#overview">Overview</a>
+        <a class="pill" href="#dates">Dates</a>
+        <a class="pill" href="#fee">Application Fee</a>
+        <a class="pill" href="#how-to-apply">How to Apply</a>
+        <a class="pill" href="#study-prep">Study Materials</a>
+        <a class="pill" href="#faq">FAQ</a>
+      </nav>
+
+      <h2 id="overview">Quick Overview / ಪ್ರಮುಖ ವಿವರಗಳು</h2>
       <div class="table-wrap">
         <table class="info-table">
           <tbody>
@@ -888,7 +902,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         </table>
       </div>
 
-      <h2>Important Dates / ಪ್ರಮುಖ ದಿನಾಂಕಗಳು</h2>
+      <h2 id="dates">Important Dates / ಪ್ರಮುಖ ದಿನಾಂಕಗಳು</h2>
       <div class="table-wrap">
         <table class="structured-table">
           <thead>
@@ -900,7 +914,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         </table>
       </div>
 
-      <h2>Application Fee / ಅರ್ಜಿ ಶುಲ್ಕ</h2>
+      <h2 id="fee">Application Fee / ಅರ್ಜಿ ಶುಲ್ಕ</h2>
       <div class="table-wrap">
         <table class="structured-table">
           <thead>
@@ -926,7 +940,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         <li>Recent passport-size photograph, scanned signature, and government photo ID (Aadhaar / Voter ID / PAN).</li>
       </ul>
 
-      <h2>How to Apply / ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ವಿಧಾನ</h2>
+      <h2 id="how-to-apply">How to Apply / ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ವಿಧಾನ</h2>
       <ol class="steps-list">
         <li>Click <strong>Official Notification PDF</strong> below to check full eligibility, age limit, and syllabus details.</li>
         <li>Click <strong>Apply Online</strong> to open the official recruitment portal.</li>
@@ -936,22 +950,22 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
 
       <div class="ad-slot" data-ad-slot="inArticleMid"></div>
 
-      <section class="cta-box" aria-label="Study Materials and Practice">
+      <section class="cta-box" id="study-prep" aria-label="Study Materials and Practice">
         <h3>Study Materials &amp; Free Practice / ಅಧ್ಯಯನ ಸಾಮಗ್ರಿ ಮತ್ತು ಅಭ್ಯಾಸ</h3>
         <ul class="steps-list" style="margin-bottom:12px;">
           {study_pdf_item}
-          <li><a href="../mock-tests.html#{mock_anchor}"><strong>{mock_label}</strong></a> &mdash; timed bilingual EN/KN practice</li>
-          <li><a href="../daily-quiz.html"><strong>Today's Daily Quiz (10 Qs)</strong></a> &mdash; Karnataka GK, Current Affairs, Polity &amp; Maths</li>
-          <li><a href="../current-affairs.html"><strong>Exam Study Guides &amp; Current Affairs Digest</strong></a> &mdash; quick revision notes</li>
+          <li><a href="../practice.html"><strong>{mock_label}</strong></a> &mdash; timed bilingual EN/KN practice</li>
+          <li><a href="../source.html"><strong>Free Official Syllabus &amp; Study PDFs (Source)</strong></a> &mdash; KTBS, NCERT, KPSC, KEA, RRB &amp; more</li>
+          <li><a href="../source.html#previous-papers"><strong>Previous Year Question Papers</strong></a> &mdash; verified official archives</li>
         </ul>
         <div class="cta-buttons">
-          <a class="btn btn-primary" href="../mock-tests.html#{mock_anchor}">Start Mock Test &rarr;</a>
-          <a class="btn btn-secondary" href="../daily-quiz.html">Daily Quiz</a>
-          <a class="btn btn-secondary" href="../archive.html">Monthly Archive</a>
+          <a class="btn btn-primary" href="../practice.html">Start Mock Test &rarr;</a>
+          <a class="btn btn-secondary" href="../source.html">Study Materials (PDFs)</a>
+          <a class="btn btn-secondary" href="../category.html?cat=Upcoming+Jobs">Upcoming Jobs</a>
         </div>
       </section>
 
-      <h2>Important Links / ಪ್ರಮುಖ ಲಿಂಕ್‌ಗಳು</h2>
+      <h2 id="important-links">Important Links / ಪ್ರಮುಖ ಲಿಂಕ್‌ಗಳು</h2>
       <div class="table-wrap">
         <table class="structured-table">
           <thead>
@@ -977,7 +991,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         </table>
       </div>
 
-      <h2>Frequently Asked Questions / ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು (FAQ)</h2>
+      <h2 id="faq">Frequently Asked Questions / ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು (FAQ)</h2>
       <div>
 {faq_html}
       </div>
@@ -1155,10 +1169,10 @@ def post_daily_quiz_to_telegram(site_url: str) -> None:
             pass
     text = (
         f"🧠 <b>{html.escape(title)}</b>\n\n"
-        f"📝 10 bilingual EN/KN questions with timer &amp; instant explanations!\n"
-        f"👉 <a href=\"{site_url}/daily-quiz.html\">Attempt Daily Quiz</a>\n"
-        f"🎯 <a href=\"{site_url}/mock-tests.html\">Free Mock Tests (KPSC / RRB / Police)</a>\n"
-        f"📰 <a href=\"{site_url}/current-affairs.html\">Current Affairs &amp; Study Guides</a>"
+        f"📝 Bilingual EN/KN Mock Tests, Current Affairs, Aptitude, English &amp; GA!\n"
+        f"👉 <a href=\"{site_url}/practice.html\">Start Free Mock Test (Practice)</a>\n"
+        f"📚 <a href=\"{site_url}/source.html\">Official Syllabus &amp; Free Study PDFs (Source)</a>\n"
+        f"📄 <a href=\"{site_url}/source.html#previous-papers\">Previous Year Question Papers</a>"
     )
     try:
         resp = requests.post(
@@ -1180,10 +1194,8 @@ def rebuild_sitemap(jobs: list[dict[str, Any]], site_url: str) -> None:
     static_pages = [
         f"{site_url}/",
         f"{site_url}/category.html",
-        f"{site_url}/daily-quiz.html",
-        f"{site_url}/mock-tests.html",
-        f"{site_url}/current-affairs.html",
-        f"{site_url}/archive.html",
+        f"{site_url}/source.html",
+        f"{site_url}/practice.html",
         f"{site_url}/about.html",
         f"{site_url}/contact.html",
         f"{site_url}/privacy.html",
