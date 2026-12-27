@@ -825,7 +825,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="../index.html" aria-label="Karnataka Jobs Hub - ಉದ್ಯೋಗ ಕೇಂದ್ರ">
+      <a class="brand" href="/" aria-label="Karnataka Jobs Hub - ಉದ್ಯೋಗ ಕೇಂದ್ರ">
         <img class="brand-emblem" src="../images/kjh-icon.png" alt="Karnataka Jobs Hub logo" width="40" height="40" />
         <span class="brand-static">Karnataka</span>
         <span class="studio-scroller" aria-hidden="true">
@@ -837,19 +837,19 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         </span>
       </a>
       <nav class="main-nav" aria-label="Main Navigation">
-        <a href="../index.html">Home</a>
+        <a href="/">Home</a>
         <a href="../category.html?cat=All">All Jobs</a>
-        <a href="../karnataka-jobs.html">Karnataka Jobs</a>
-        <a href="../kea.html">KEA</a>
-        <a href="../kpsc.html">KPSC</a>
-        <a href="../central-govt.html">Central Govt</a>
-        <a href="../railway.html">Railway Jobs</a>
-        <a href="../admit-cards.html">Admit Card</a>
-        <a href="../results.html">Results</a>
-        <a href="../upcoming-jobs.html">Upcoming Jobs</a>
-        <a href="../daily-quiz.html">Daily Quiz</a>
-        <a href="../mock-tests.html">Mock Tests</a>
-        <a href="../current-affairs.html">Current Affairs</a>
+        <a href="/karnataka-jobs">Karnataka Jobs</a>
+        <a href="/kea">KEA</a>
+        <a href="/kpsc">KPSC</a>
+        <a href="/central-govt">Central Govt</a>
+        <a href="/railway">Railway Jobs</a>
+        <a href="/admit-cards">Admit Card</a>
+        <a href="/results">Results</a>
+        <a href="/upcoming-jobs">Upcoming Jobs</a>
+        <a href="/daily-quiz">Daily Quiz</a>
+        <a href="/mock-tests">Mock Tests</a>
+        <a href="/current-affairs">Current Affairs</a>
       </nav>
     </div>
   </header>
@@ -857,7 +857,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
   <main class="container page-grid">
     <article class="card article-card">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="../index.html">Home</a> &raquo;
+        <a href="/">Home</a> &raquo;
         <a href="../category.html?cat={html.escape(job.get('category', 'Karnataka Jobs').replace(' ', '+'))}">{cat_esc}</a> &raquo;
         <span>Details</span>
       </nav>
@@ -956,13 +956,13 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         <ul class="steps-list" style="margin-bottom:12px;">
           {study_pdf_item}
           <li><a href="../mock-tests.html#{mock_anchor}"><strong>{mock_label}</strong></a> &mdash; timed bilingual EN/KN practice</li>
-          <li><a href="../daily-quiz.html"><strong>Today's Daily Quiz (10 Qs)</strong></a> &mdash; Karnataka GK, Current Affairs, Polity &amp; Maths</li>
-          <li><a href="../current-affairs.html"><strong>Current Affairs &amp; Study Guides</strong></a> &mdash; quick revision notes</li>
+          <li><a href="/daily-quiz"><strong>Today's Daily Quiz (10 Qs)</strong></a> &mdash; Karnataka GK, Current Affairs, Polity &amp; Maths</li>
+          <li><a href="/current-affairs"><strong>Current Affairs &amp; Study Guides</strong></a> &mdash; quick revision notes</li>
         </ul>
         <div class="cta-buttons">
           <a class="btn btn-primary" href="../mock-tests.html#{mock_anchor}">Start Mock Test &rarr;</a>
-          <a class="btn btn-secondary" href="../daily-quiz.html">Daily Quiz</a>
-          <a class="btn btn-secondary" href="../current-affairs.html">Current Affairs</a>
+          <a class="btn btn-secondary" href="/daily-quiz">Daily Quiz</a>
+          <a class="btn btn-secondary" href="/current-affairs">Current Affairs</a>
         </div>
       </section>
 
@@ -1002,7 +1002,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
       </div>
 
       <p class="cta-buttons" style="margin-top:12px;">
-        <a class="btn btn-secondary" href="../index.html">&larr; Back to All Jobs</a>
+        <a class="btn btn-secondary" href="/">&larr; Back to All Jobs</a>
       </p>
 
       <p class="disclaimer-inline">
@@ -1036,7 +1036,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
     <div class="container footer-inner">
       <p>&copy; 2026 Karnataka Jobs Hub (ಉದ್ಯೋಗ ಕೇಂದ್ರ Jobs Hub). Independent Job Information Portal.</p>
       <div class="footer-links">
-        <a href="../index.html">Home</a>
+        <a href="/">Home</a>
         <a href="../about.html">About Us</a>
         <a href="../contact.html">Contact Us</a>
         <a href="../privacy.html">Privacy Policy</a>
@@ -1045,8 +1045,8 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
     </div>
   </footer>
 
-  <script src="../js/ads-config.js?v=20261231b"></script>
-  <script src="../js/ads-loader.js?v=20261231b"></script>
+  <script src="../js/ads-config.js?v=20261235"></script>
+  <script src="../js/ads-loader.js?v=20261235"></script>
 </body>
 </html>
 """

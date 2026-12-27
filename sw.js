@@ -1,66 +1,22 @@
-// Lightweight offline-friendly Service Worker for Karnataka Jobs Hub PWA
-const CACHE_NAME = 'kjh-pwa-v6';
-const CORE_ASSETS = [
-  '/',
-  '/index.html',
-  '/karnataka-jobs.html',
-  '/kea.html',
-  '/kpsc.html',
-  '/central-govt.html',
-  '/railway.html',
-  '/admit-cards.html',
-  '/results.html',
-  '/upcoming-jobs.html',
-  '/source.html',
-  '/practice.html',
-  '/css/style.css',
-  '/js/app.js',
-  '/js/category.js',
-  '/images/kjh-icon.png',
-  '/manifest.json'
-];
+// Safe Service Worker for Karnataka Jobs Hub PWA
+// Deletes broken legacy caches that held Cloudflare 308 redirected HTML pages (caused net::ERR_FAILED).
+// Never intercepts HTML navigation requests so every tab ALWAYS loads directly and freshly!
+const CACHE_NAME = 'kjh-pwa-v7';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
-  );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+      Promise.all(keys.map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  // Network-first for JSON data so live job updates stay fresh!
-  if (url.pathname.includes('/data/')) {
-    event.respondWith(
-      fetch(req).catch(() => caches.match(req))
-    );
-    return;
-  }
-
-  // Stale-while-revalidate for shell pages & assets
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const net = fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || net;
-    })
-  );
+  // Always let the browser handle navigations & data fetches natively (zero redirect bugs!)
+  if (event.request.mode === 'navigate') return;
+  return;
 });
