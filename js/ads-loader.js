@@ -131,16 +131,19 @@
     if (target && !target.classList.contains('ad-active')) {
       target.classList.add('ad-active');
       target.innerHTML = `<span class="ad-label">Sponsored</span><div id="${cfg.adsterra.nativeBannerContainerId}"></div>`;
-      const s = document.createElement('script');
-      s.async = true;
-      s.setAttribute('data-cfasync', 'false');
-      s.src = cfg.adsterra.nativeBannerScript;
-      s.onerror = () => {
-        target.classList.remove('ad-filled');
-        target.classList.add('ad-unfilled');
-      };
-      target.appendChild(s);
-      watchSlot(target, 8000);
+      // Defer third-party native ad script slightly so core content & tabs load instantly
+      setTimeout(() => {
+        const s = document.createElement('script');
+        s.async = true;
+        s.setAttribute('data-cfasync', 'false');
+        s.src = cfg.adsterra.nativeBannerScript;
+        s.onerror = () => {
+          target.classList.remove('ad-filled');
+          target.classList.add('ad-unfilled');
+        };
+        target.appendChild(s);
+        watchSlot(target, 8000);
+      }, 900);
     }
   }
 
@@ -215,8 +218,8 @@
         <div style="display:flex;flex-direction:column;gap:8px;">
           ${list.map((it) => `
             <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:8px 10px;">
-              <div style="font-size:0.84rem;font-weight:600;color:#1e293b;margin-bottom:5px;">${esc(it.title)}</div>
-              <a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer sponsored nofollow" style="display:inline-block;background:#f59e0b;color:#111827;font-size:0.78rem;font-weight:700;padding:5px 10px;border-radius:5px;text-decoration:none;">Buy on Amazon &rarr;</a>
+              <div style="font-size:0.84rem;font-weight:600;color:#1e293b;margin-bottom:6px;">${esc(it.title)}</div>
+              <a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer sponsored nofollow" style="display:inline-block;background:#f59e0b;color:#111827;font-size:0.80rem;font-weight:700;padding:6px 14px;border-radius:5px;text-decoration:none;">Click Here &rarr;</a>
             </div>
           `).join('')}
         </div>

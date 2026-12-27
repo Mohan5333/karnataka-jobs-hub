@@ -1,5 +1,5 @@
 // Lightweight offline-friendly Service Worker for Karnataka Jobs Hub PWA
-const CACHE_NAME = 'kjh-pwa-v5';
+const CACHE_NAME = 'kjh-pwa-v6';
 const CORE_ASSETS = [
   '/',
   '/index.html',
