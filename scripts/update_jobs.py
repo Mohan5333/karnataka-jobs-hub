@@ -847,6 +847,9 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         <a href="../admit-cards.html">Admit Card</a>
         <a href="../results.html">Results</a>
         <a href="../upcoming-jobs.html">Upcoming Jobs</a>
+        <a href="../daily-quiz.html">Daily Quiz</a>
+        <a href="../mock-tests.html">Mock Tests</a>
+        <a href="../current-affairs.html">Current Affairs</a>
       </nav>
     </div>
   </header>
@@ -952,14 +955,14 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         <h3>Study Materials &amp; Free Practice / ಅಧ್ಯಯನ ಸಾಮಗ್ರಿ ಮತ್ತು ಅಭ್ಯಾಸ</h3>
         <ul class="steps-list" style="margin-bottom:12px;">
           {study_pdf_item}
-          <li><a href="../practice.html"><strong>{mock_label}</strong></a> &mdash; timed bilingual EN/KN practice</li>
-          <li><a href="../source.html"><strong>Free Official Syllabus &amp; Study PDFs (Source)</strong></a> &mdash; KTBS, NCERT, KPSC, KEA, RRB &amp; more</li>
-          <li><a href="../source.html#previous-papers"><strong>Previous Year Question Papers</strong></a> &mdash; verified official archives</li>
+          <li><a href="../mock-tests.html#{mock_anchor}"><strong>{mock_label}</strong></a> &mdash; timed bilingual EN/KN practice</li>
+          <li><a href="../daily-quiz.html"><strong>Today's Daily Quiz (10 Qs)</strong></a> &mdash; Karnataka GK, Current Affairs, Polity &amp; Maths</li>
+          <li><a href="../current-affairs.html"><strong>Current Affairs &amp; Study Guides</strong></a> &mdash; quick revision notes</li>
         </ul>
         <div class="cta-buttons">
-          <a class="btn btn-primary" href="../practice.html">Start Mock Test &rarr;</a>
-          <a class="btn btn-secondary" href="../source.html">Study Materials (PDFs)</a>
-          <a class="btn btn-secondary" href="../category.html?cat=Upcoming+Jobs">Upcoming Jobs</a>
+          <a class="btn btn-primary" href="../mock-tests.html#{mock_anchor}">Start Mock Test &rarr;</a>
+          <a class="btn btn-secondary" href="../daily-quiz.html">Daily Quiz</a>
+          <a class="btn btn-secondary" href="../current-affairs.html">Current Affairs</a>
         </div>
       </section>
 
@@ -1172,9 +1175,9 @@ def post_daily_quiz_to_telegram(site_url: str) -> None:
     text = (
         f"🧠 <b>{html.escape(title)}</b>\n\n"
         f"📝 Bilingual EN/KN Mock Tests, Current Affairs, Aptitude, English &amp; GA!\n"
-        f"👉 <a href=\"{site_url}/practice.html\">Start Free Mock Test (Practice)</a>\n"
-        f"📚 <a href=\"{site_url}/source.html\">Official Syllabus &amp; Free Study PDFs (Source)</a>\n"
-        f"📄 <a href=\"{site_url}/source.html#previous-papers\">Previous Year Question Papers</a>"
+        f"👉 <a href=\"{site_url}/daily-quiz.html\">Attempt Daily Quiz (10 Qs)</a>\n"
+        f"🎯 <a href=\"{site_url}/mock-tests.html\">Free Mock Tests (KPSC / RRB / Police)</a>\n"
+        f"📰 <a href=\"{site_url}/current-affairs.html\">Current Affairs &amp; Study Guides</a>"
     )
     try:
         resp = requests.post(
@@ -1196,6 +1199,10 @@ def rebuild_sitemap(jobs: list[dict[str, Any]], site_url: str) -> None:
     static_pages = [
         f"{site_url}/",
         f"{site_url}/category.html",
+        f"{site_url}/archive.html",
+        f"{site_url}/current-affairs.html",
+        f"{site_url}/mock-tests.html",
+        f"{site_url}/daily-quiz.html",
         f"{site_url}/source.html",
         f"{site_url}/practice.html",
         f"{site_url}/about.html",
