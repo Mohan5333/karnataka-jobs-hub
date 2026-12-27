@@ -40,7 +40,9 @@
 
     const isCentralOnly = (j) => {
       const hay = `${j.category || ''} ${j.organization || ''} ${j.title || ''}`.toLowerCase();
-      return /\b(rrb|rrc|railway|ntpc|ssc|upsc|ibps|sbi|rbi|nabard|crpf|bsf|cisf|army|navy|air force|agniveer|ntpc limited)\b/.test(hay);
+      if (/\b(rrb|rrc|railway|ntpc|ssc|upsc|ibps|sbi|rbi|nabard|crpf|bsf|cisf|army|navy|air force|agniveer|ntpc limited)\b/.test(hay)) return true;
+      if (!hay.includes('karnataka') && /\b(telangana|jkssb|assam|wbp|west bengal|tnusrb|tamil nadu|appsc|tspsc|mpsc|bpsc|uppsc|upessc|kerala psc|rpsc|hpsc|odisha|gujarat|rajasthan|maharashtra|punjab police|bihar)\b/.test(hay)) return true;
+      return false;
     };
     const kaJobs = jobs.filter((j) => !isCentralOnly(j) && (j.state === 'Karnataka' || ['KPSC', 'KEA', 'Karnataka Jobs', 'Teacher', 'Police'].includes(j.category)));
     const upcomingJobs = jobs.filter(isUpcoming);

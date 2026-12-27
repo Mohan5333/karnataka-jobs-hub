@@ -59,7 +59,8 @@
           if (!(catStr === 'results' || /(result|merit list|selection list|score ?card|cutoff|cut off)/.test(hay))) return false;
         } else if (cLow === 'karnataka jobs') {
           const isCentralOnly = /\b(rrb|rrc|railway|ntpc|ssc|upsc|ibps|sbi|rbi|nabard|crpf|bsf|cisf|army|navy|air force|agniveer)\b/.test(hay);
-          if (isCentralOnly) return false;
+          const isOtherStateOnly = !hay.includes('karnataka') && /\b(telangana|jkssb|assam|wbp|west bengal|tnusrb|tamil nadu|appsc|tspsc|mpsc|bpsc|uppsc|upessc|kerala psc|rpsc|hpsc|odisha|gujarat|rajasthan|maharashtra|punjab police|bihar)\b/.test(hay);
+          if (isCentralOnly || isOtherStateOnly) return false;
           if (j.state !== 'Karnataka' && !['KPSC', 'KEA', 'Teacher', 'Police', 'Upcoming Jobs'].includes(j.category)) return false;
         } else if (cLow === 'kea') {
           if (!(catStr === 'kea' || /\b(kea|kset|pgcet|kcet|karnataka examinations authority)\b/.test(hay))) return false;

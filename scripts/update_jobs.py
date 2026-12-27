@@ -688,10 +688,11 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
     )
 
     notification_pdf_row = (
-        f'\n            <tr>\n              <td><strong>Official Notification</strong></td>\n'
-        f'              <td><a class="link-pill link-pill-red" href="{pdf_esc}" target="_blank" rel="noopener noreferrer nofollow">Notification PDF</a></td>\n            </tr>'
+        f'\n            <tr>\n              <td><strong>Official Notification PDF</strong></td>\n'
+        f'              <td><a class="link-pill link-pill-red" href="{pdf_esc}" target="_blank" rel="noopener noreferrer nofollow">Download Notification PDF &rarr;</a></td>\n            </tr>'
         if has_direct_pdf
-        else ""
+        else f'\n            <tr>\n              <td><strong>Official Notification / Notice</strong></td>\n'
+        f'              <td><a class="link-pill link-pill-red" href="{link_esc}" target="_blank" rel="noopener noreferrer nofollow">Check Official Notice &rarr;</a></td>\n            </tr>'
     )
     cat_low = job.get("category", "").lower()
     if cat_low == "admit card":
@@ -943,7 +944,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
 
       <h2 id="how-to-apply">How to Apply / ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ವಿಧಾನ</h2>
       <ol class="steps-list">
-        <li>Click <strong>Official Notification PDF</strong> below to check full eligibility, age limit, and syllabus details.</li>
+        <li>Click <strong>Official Notification PDF / Notice</strong> below to check full eligibility, age limit, and syllabus details.</li>
         <li>Click <strong>Apply Online</strong> to open the official recruitment portal.</li>
         <li>Complete online registration, upload required documents, and pay the applicable fee before the last date.</li>
         <li>Save or print a copy of your submitted application form for future reference.</li>
@@ -952,15 +953,18 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
       <div class="ad-slot" data-ad-slot="inArticleMid"></div>
 
       <section class="cta-box" id="study-prep" aria-label="Study Materials and Practice">
-        <h3>Study Materials &amp; Free Practice / ಅಧ್ಯಯನ ಸಾಮಗ್ರಿ ಮತ್ತು ಅಭ್ಯಾಸ</h3>
+        <h3>Study Materials, PYQs &amp; Free Practice / ಅಧ್ಯಯನ ಸಾಮಗ್ರಿ ಮತ್ತು ಅಭ್ಯಾಸ</h3>
         <ul class="steps-list" style="margin-bottom:12px;">
           {study_pdf_item}
+          <li><a href="/source#previous-papers"><strong>Previous Year Question Papers / ಹಿಂದಿನ ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆಗಳು</strong></a> &mdash; official KPSC, KEA, KSP, RRB, SSC &amp; UPSC archives</li>
+          <li><a href="/source"><strong>Free Syllabus &amp; Study Material PDFs</strong></a> &mdash; official KTBS, NCERT, DIKSHA &amp; SWAYAM portals</li>
           <li><a href="../mock-tests.html#{mock_anchor}"><strong>{mock_label}</strong></a> &mdash; timed bilingual EN/KN practice</li>
           <li><a href="/daily-quiz"><strong>Today's Daily Quiz (10 Qs)</strong></a> &mdash; Karnataka GK, Current Affairs, Polity &amp; Maths</li>
           <li><a href="/current-affairs"><strong>Current Affairs &amp; Study Guides</strong></a> &mdash; quick revision notes</li>
         </ul>
         <div class="cta-buttons">
           <a class="btn btn-primary" href="../mock-tests.html#{mock_anchor}">Start Mock Test &rarr;</a>
+          <a class="btn btn-secondary" href="/source#previous-papers">PYQ Papers</a>
           <a class="btn btn-secondary" href="/daily-quiz">Daily Quiz</a>
           <a class="btn btn-secondary" href="/current-affairs">Current Affairs</a>
         </div>
@@ -1037,6 +1041,8 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
       <p>&copy; 2026 Karnataka Jobs Hub (ಉದ್ಯೋಗ ಕೇಂದ್ರ Jobs Hub). Independent Job Information Portal.</p>
       <div class="footer-links">
         <a href="/">Home</a>
+        <a href="/source">Study Materials &amp; PDFs</a>
+        <a href="/source#previous-papers">Previous Year Papers</a>
         <a href="../about.html">About Us</a>
         <a href="../contact.html">Contact Us</a>
         <a href="../privacy.html">Privacy Policy</a>
@@ -1112,10 +1118,19 @@ def post_to_telegram(job: dict[str, Any], site_url: str, png_path: Path | None =
     """Optional free auto-post to a Telegram channel WITH image using GitHub Secrets."""
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not bot_token or not chat_id or requests is None:
+    if not bot_token or not chat_id:
+        print(f"[INFO] Telegram skipped (TELEGRAM_BOT_TOKEN/CHAT_ID not set) for {job['slug']}")
+        return
+    if requests is None:
         return
 
     article_url = f"{site_url}/jobs/{job['slug']}"
+    pdf_url = (job.get("notification_pdf_url") or "").strip()
+    pdf_line = (
+        f"\n📄 <a href=\"{html.escape(pdf_url)}\">Official Notification PDF</a>"
+        if pdf_url.lower().split("?")[0].endswith(".pdf")
+        else ""
+    )
     caption = (
         f"🆕 <b>{html.escape(job['title'])}</b>\n\n"
         f"🏢 {html.escape(job.get('organization', 'Govt Board'))}\n"
@@ -1123,6 +1138,7 @@ def post_to_telegram(job: dict[str, Any], site_url: str, png_path: Path | None =
         f"🎓 {html.escape(job.get('education', 'Check Notification'))}\n"
         f"📅 Posted: {html.escape(job.get('posted_date', ''))}\n\n"
         f"👉 <a href=\"{article_url}\">Read Full Details &amp; Apply</a>"
+        f"{pdf_line}"
     )
     try:
         if png_path and png_path.exists():
@@ -1175,9 +1191,10 @@ def post_daily_quiz_to_telegram(site_url: str) -> None:
     text = (
         f"🧠 <b>{html.escape(title)}</b>\n\n"
         f"📝 Bilingual EN/KN Mock Tests, Current Affairs, Aptitude, English &amp; GA!\n"
-        f"👉 <a href=\"{site_url}/daily-quiz.html\">Attempt Daily Quiz (10 Qs)</a>\n"
-        f"🎯 <a href=\"{site_url}/mock-tests.html\">Free Mock Tests (KPSC / RRB / Police)</a>\n"
-        f"📰 <a href=\"{site_url}/current-affairs.html\">Current Affairs &amp; Study Guides</a>"
+        f"👉 <a href=\"{site_url}/daily-quiz\">Attempt Daily Quiz (10 Qs)</a>\n"
+        f"🎯 <a href=\"{site_url}/mock-tests\">Free Mock Tests (KPSC / RRB / Police)</a>\n"
+        f"📰 <a href=\"{site_url}/current-affairs\">Current Affairs &amp; Study Guides</a>\n"
+        f"📚 <a href=\"{site_url}/source#previous-papers\">Previous Year Question Papers &amp; PDFs</a>"
     )
     try:
         resp = requests.post(
