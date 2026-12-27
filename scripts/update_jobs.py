@@ -727,19 +727,43 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
     faq_items = [
         (
             f"What is the recruitment board for {job['title']}?",
-            f"This notification is published under {job.get('organization', 'the concerned recruitment board')}. Always verify exact details on the official website.",
+            f"This notification is published by {job.get('organization', 'the concerned recruitment board')}. Always verify final corrigenda on the official portal.",
         ),
         (
-            "What is the required qualification / ವಿದ್ಯಾರ್ಹತೆ?",
-            f"Qualification listed for this update: {job.get('education', 'Check Official Notification')}. Please confirm post-wise eligibility inside the official PDF.",
+            "What is the required educational qualification / ವಿದ್ಯಾರ್ಹತೆ?",
+            f"Qualification listed: {job.get('education', 'Check Official Notification')}. Candidates should hold the degree/diploma/certificate from a recognized board or university as on the cutoff date.",
+        ),
+        (
+            "How many total vacancies are announced / ಒಟ್ಟು ಹುದ್ದೆಗಳು ಎಷ್ಟು?",
+            f"Vacancies mentioned: {job.get('vacancies', 'Check Notification')}. Category-wise and post-wise reservation breakups are detailed in the official notification PDF.",
+        ),
+        (
+            "What is the age limit and age relaxation / ವಯೋಮಿತಿ ಮತ್ತು ಸಡಿಲಿಕೆ?",
+            f"Age limit: {job.get('age_limit', 'Check Official Notification')}. Standard government relaxation applies (+5 years for SC/ST/Cat-1, +3 years for OBC/2A/2B/3A/3B, and +10 years for PwD candidates as per rules).",
+        ),
+        (
+            "What is the salary / pay scale / ವೇತನ ಶ್ರೇಣಿ ಎಷ್ಟು?",
+            f"Pay scale: {job.get('pay_scale', 'As per official notification')}, plus applicable allowances (DA, HRA, TA/medical) as per board norms.",
+        ),
+        (
+            "What is the selection process / ಆಯ್ಕೆ ವಿಧಾನ ಹೇಗಿರುತ್ತದೆ?",
+            f"Selection stages: {job.get('selection_process', 'As per official board rules')} (followed by document verification and medical fitness check where applicable).",
+        ),
+        (
+            "What is the application fee and payment mode?",
+            "Check the Application Fee table above for General/OBC vs SC/ST/Cat-1/PwD categories. Payment is accepted online via UPI, Debit/Credit Card, or Net Banking unless specified otherwise.",
+        ),
+        (
+            "What documents are required while applying?",
+            "Keep your SSLC/PUC/Degree marks cards, caste/income/371(J) certificate (if applicable), Aadhaar/Photo ID, passport-size photo, and scanned signature ready.",
         ),
         (
             "What is the last date to apply / ಕೊನೆಯ ದಿನಾಂಕ?",
-            f"Last date shown: {job.get('last_date', 'Check Official Notice')}. Apply early before the official portal closes.",
+            f"Last date shown: {job.get('last_date', 'Check Official Notice')}. Submit your application early to avoid last-day server congestion.",
         ),
         (
-            "Where can I practice for this exam for free?",
-            "Use our free bilingual Daily Quiz, category-matched timed Mock Tests, and Current Affairs study guides linked directly inside this article.",
+            "Where can I get free mock tests and previous papers for this exam?",
+            "Use our free bilingual Daily Quiz, category-matched timed Mock Tests, and Previous Year Question Papers linked in the Study Materials section above.",
         ),
     ]
     faq_html = "\n".join(
@@ -878,15 +902,17 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
 
       <nav class="pill-bar" style="justify-content:flex-start;margin:12px 0 14px;" aria-label="Jump to Section">
         <a class="pill" style="background:#0b4f8c;color:#fff;border-color:#0b4f8c;" href="#important-links">Important Links / PDF</a>
-        <a class="pill" href="#overview">Overview</a>
+        <a class="pill" href="#overview">At a Glance</a>
+        <a class="pill" href="#eligibility">Eligibility &amp; Age</a>
+        <a class="pill" href="#pay-scale">Pay &amp; Allowances</a>
         <a class="pill" href="#dates">Dates</a>
         <a class="pill" href="#fee">Application Fee</a>
         <a class="pill" href="#how-to-apply">How to Apply</a>
         <a class="pill" href="#study-prep">Study Materials</a>
-        <a class="pill" href="#faq">FAQ</a>
+        <a class="pill" href="#faq">FAQs (10)</a>
       </nav>
 
-      <h2 id="overview">Quick Overview / ಪ್ರಮುಖ ವಿವರಗಳು</h2>
+      <h2 id="overview">{org_esc} Recruitment at a Glance / ಪ್ರಮುಖ ವಿವರಗಳು</h2>
       <div class="table-wrap">
         <table class="info-table">
           <tbody>
@@ -900,6 +926,37 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
             <tr><th>Selection Process</th><td>{sel_esc}</td></tr>
             <tr><th>Posted Date</th><td>{posted_esc}</td></tr>
             <tr><th>Last Date to Apply</th><td><strong>{last_date_esc}</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="eligibility">Who Can Apply? Eligibility &amp; Age Relaxation / ಅರ್ಹತೆ ಮತ್ತು ವಯೋಮಿತಿ</h2>
+      <div class="table-wrap">
+        <table class="structured-table">
+          <thead>
+            <tr><th>Criterion</th><th>Requirement / Details</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Nationality</strong></td><td>Indian Citizen (Karnataka domicile / 371(J) rules apply for state reservation posts)</td></tr>
+            <tr><td><strong>Educational Qualification</strong></td><td>{edu_esc} from a recognized Board / University</td></tr>
+            <tr><td><strong>Age Limit</strong></td><td>{age_esc}</td></tr>
+            <tr><td><strong>SC / ST / Cat-1 Relaxation</strong></td><td>Up to +5 years upper age relaxation as per Government norms</td></tr>
+            <tr><td><strong>OBC / 2A / 2B / 3A / 3B Relaxation</strong></td><td>Up to +3 years upper age relaxation as per Government norms</td></tr>
+            <tr><td><strong>PwD / Ex-Servicemen</strong></td><td>Up to +10 years (PwD) / service period + 3 years (Ex-Servicemen)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="pay-scale">Pay Scale &amp; Allowances / ವೇತನ ಶ್ರೇಣಿ ಮತ್ತು ಭತ್ಯೆಗಳು</h2>
+      <div class="table-wrap">
+        <table class="structured-table">
+          <thead>
+            <tr><th>Pay Component</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Basic Pay / Pay Matrix</strong></td><td>{pay_esc}</td></tr>
+            <tr><td><strong>Government Allowances</strong></td><td>Dearness Allowance (DA), House Rent Allowance (HRA), Medical &amp; Travel Allowances as per board norms</td></tr>
+            <tr><td><strong>Probation &amp; Service</strong></td><td>Standard probation / training period as specified in the recruitment rules</td></tr>
           </tbody>
         </table>
       </div>
@@ -940,6 +997,14 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
         <li>SSLC / 10th, PUC / 12th, Diploma or Degree marks cards &amp; passing certificates.</li>
         <li>Valid Caste / Income / Rural / Kannada Medium / 371(J) Kalyana-Karnataka certificate (if claiming reservation).</li>
         <li>Recent passport-size photograph, scanned signature, and government photo ID (Aadhaar / Voter ID / PAN).</li>
+      </ul>
+
+      <h2>Important Instructions / ಅಭ್ಯರ್ಥಿಗಳಿಗೆ ಪ್ರಮುಖ ಸೂಚನೆಗಳು</h2>
+      <ul class="steps-list">
+        <li>Verify that your email ID and mobile number remain active until final selection and document verification.</li>
+        <li>Ensure scanned photographs, signatures, and category certificates meet the exact KB/pixel limits specified on the portal.</li>
+        <li>Applications submitted after the closing date or with incomplete fee payment are rejected automatically.</li>
+        <li>Keep checking the official website for corrigenda, exam date changes, hall tickets, and merit lists.</li>
       </ul>
 
       <h2 id="how-to-apply">How to Apply / ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ವಿಧಾನ</h2>

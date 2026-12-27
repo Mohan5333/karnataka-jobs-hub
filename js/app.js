@@ -93,6 +93,26 @@
     if (adTotEl) adTotEl.textContent = `Total: ${admitJobs.length}`;
     if (reTotEl) reTotEl.textContent = `Total: ${resultJobs.length}`;
 
+    // Closing Soon strip (FreeJobAlert style)
+    const closingSec = document.getElementById('closing-soon-section');
+    const closingGrid = document.getElementById('closing-soon-grid');
+    if (closingSec && closingGrid) {
+      const closingJobs = jobs.filter((j) => {
+        const hay = `${j.title || ''} ${j.last_date || ''}`.toLowerCase();
+        return /(tomorrow|today|last chance|closes|january|december|2027|2026)/.test(hay) &&
+          !/(check official|analysis|olympic|protest|scam)/.test(hay);
+      }).slice(0, 6);
+      if (closingJobs.length) {
+        closingSec.style.display = 'block';
+        closingGrid.innerHTML = closingJobs.map((j) => `
+          <a class="closing-item" href="${jobHref(j)}">
+            <span class="closing-tag">⏳ ${esc(j.last_date || 'Apply Soon')}</span>
+            <div class="closing-title">${esc(j.title)}</div>
+          </a>
+        `).join('');
+      }
+    }
+
     // Quick Highlight Boxes (FreeJobAlert style)
     const boxesEl = document.getElementById('quick-boxes');
     if (boxesEl) {
