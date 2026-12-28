@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 import html
+import io
 import json
 import os
 import re
@@ -18,6 +19,11 @@ import time
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlparse
+
+try:
+    from pypdf import PdfReader  # type: ignore
+except ImportError:
+    PdfReader = None
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -202,13 +208,80 @@ def fetch_official_pdf_jobs(existing_slugs: set[str], existing_pdfs: set[str], m
     return found
 
 
-def extract_pdf_and_official_links(article_url: str, fallback_portal: str = "") -> dict[str, str]:
+def _extract_fields_from_text(text: str, title: str = "") -> dict[str, Any]:
+    """Extract real vacancies, dates, age limit, pay scale, fees & selection from article/PDF text."""
+    out: dict[str, Any] = {}
+    combo = f"{title} {text}"
+    clean = re.sub(r"\s+", " ", combo)
+
+    m_vac = re.search(
+        r"\b(\d{1,6})\s*\+?\s*(?:vacanc(?:y|ies)|posts?|openings?|seats?|trainee|engineer|assistant|officer|constable|teacher|apprentice)\b",
+        clean, re.I,
+    )
+    if m_vac:
+        out["vacancies"] = f"{m_vac.group(1)} Posts"
+
+    m_ld = re.search(
+        r"(?:last\s*date|closing\s*date|deadline|apply\s*(?:before|till|upto|by)|closes\s*(?:on)?)\s*[:\-]?\s*"
+        r"(\d{1,2}[-/]\d{1,2}[-/]202\d|\d{1,2}\s+[A-Z][a-z]{2,8}(?:,?\s*202\d)?|[A-Z][a-z]{2,8}\s+\d{1,2}(?:,?\s*202\d)?)",
+        clean, re.I,
+    )
+    if m_ld:
+        out["last_date"] = m_ld.group(1).strip()
+
+    m_age = re.search(
+        r"(?:age\s*limit|minimum\s*age|maximum\s*age)\s*[:\-]?\s*(\d{2}\s*(?:to|-|–)\s*\d{2}\s*years?|"
+        r"(?:up\s*to|max(?:imum)?)\s*\d{2}\s*years?)",
+        clean, re.I,
+    )
+    if m_age:
+        out["age_limit"] = m_age.group(1).strip().title()
+
+    m_pay = re.search(
+        r"(?:pay\s*scale|salary|stipend|basic\s*pay|pay\s*matrix|ctc)\s*[:\-]?\s*"
+        r"((?:rs\.?|₹)\s*[\d,]+(?:\s*(?:to|-|–)\s*(?:rs\.?|₹)?\s*[\d,]+)?(?:\s*(?:per\s*month|pm|/month))?|level[-\s]*\d{1,2})",
+        clean, re.I,
+    )
+    if m_pay:
+        out["pay_scale"] = m_pay.group(1).strip()
+
+    m_fee_gen = re.search(
+        r"(?:general|ur|obc)\s*(?:category|candidates)?\s*[:\-]?\s*((?:rs\.?|₹)\s*[\d,]+|nil|no\s*fee|exempted)",
+        clean, re.I,
+    )
+    m_fee_sc = re.search(
+        r"(?:sc\s*/?\s*st|pwd|cat[-\s]*1|female)\s*(?:category|candidates)?\s*[:\-]?\s*((?:rs\.?|₹)\s*[\d,]+|nil|no\s*fee|exempted)",
+        clean, re.I,
+    )
+    if m_fee_gen or m_fee_sc:
+        out["application_fee"] = [
+            ["General / OBC", m_fee_gen.group(1).strip() if m_fee_gen else "See official notice"],
+            ["SC / ST / Cat-1 / PwD", m_fee_sc.group(1).strip() if m_fee_sc else "Exempted / See notice"],
+            ["Payment Mode", "Online (UPI / Net Banking / Card)"],
+        ]
+
+    stages = []
+    for kw, lbl in (
+        ("cbt|computer based|written exam|prelims|mains", "Written Exam (CBT / OMR)"),
+        ("physical|pst|pet|endurance", "Physical Standard / Efficiency Test"),
+        ("skill test|typing", "Skill Test"),
+        ("interview|viva", "Personal Interview"),
+        ("document verification", "Document Verification"),
+    ):
+        if re.search(kw, clean, re.I):
+            stages.append(lbl)
+    if stages:
+        out["selection_process"] = " → ".join(stages[:4])
+    return out
+
+
+def extract_pdf_and_official_links(article_url: str, fallback_portal: str = "", title: str = "") -> dict[str, Any]:
     """
     Safely inspects an article URL (decoding Google News RSS redirects first)
     to grab any REAL direct notification `.pdf` link and official `.gov.in`/`.nic.in`/board portal link.
     Never fabricates URLs; returns empty strings if none are found.
     """
-    result = {"notification_pdf_url": "", "apply_url": "", "decoded_url": ""}
+    result: dict[str, Any] = {"notification_pdf_url": "", "apply_url": "", "decoded_url": "", "fields": {}}
     if not article_url or article_url == "#" or requests is None or BeautifulSoup is None:
         return result
 
@@ -237,6 +310,8 @@ def extract_pdf_and_official_links(article_url: str, fallback_portal: str = "") 
             return result
 
         soup = BeautifulSoup(resp.text[:300000], "html.parser")
+        body_txt = soup.get_text(" ", strip=True)[:8000]
+        result["fields"] = _extract_fields_from_text(body_txt, title=title)
         pdf_candidates: list[tuple[int, str]] = []
         official_candidates: list[tuple[int, str]] = []
         official_hosts = (
@@ -282,6 +357,16 @@ def extract_pdf_and_official_links(article_url: str, fallback_portal: str = "") 
         if pdf_candidates:
             pdf_candidates.sort(key=lambda x: x[0], reverse=True)
             result["notification_pdf_url"] = pdf_candidates[0][1]
+            if PdfReader is not None:
+                try:
+                    pr = requests.get(result["notification_pdf_url"], headers=browser_headers, timeout=10)
+                    if pr.ok and pr.content[:4] == b"%PDF":
+                        reader = PdfReader(io.BytesIO(pr.content))
+                        ptxt = " ".join((p.extract_text() or "") for p in reader.pages[:4])[:6000]
+                        pdf_fields = _extract_fields_from_text(ptxt, title=title)
+                        result["fields"].update(pdf_fields)
+                except Exception:
+                    pass
         if official_candidates:
             official_candidates.sort(key=lambda x: x[0], reverse=True)
             result["apply_url"] = official_candidates[0][1]
@@ -1401,14 +1486,17 @@ def main() -> int:
                     "is_upcoming": infer_is_upcoming(title, summary, "", "", cat) or cat == "Upcoming Jobs",
                     "source": feed.get("name", "Official Feed"),
                 }
-                extracted = extract_pdf_and_official_links(link)
+                extracted = extract_pdf_and_official_links(link, title=title)
                 if extracted["notification_pdf_url"]:
                     job["notification_pdf_url"] = extracted["notification_pdf_url"]
                 if extracted["apply_url"]:
                     job["apply_url"] = extracted["apply_url"]
                 if extracted.get("decoded_url"):
                     job["source_article_url"] = extracted["decoded_url"]
+                for k, v in (extracted.get("fields") or {}).items():
+                    job[k] = v
                 job["pdf_v2_checked"] = True
+                job["details_v3_checked"] = True
                 IMAGES_DIR.mkdir(parents=True, exist_ok=True)
                 png_file = IMAGES_DIR / f"{slug}.png"
                 has_png = generate_banner_png(job, png_file)
@@ -1423,15 +1511,15 @@ def main() -> int:
         pdfs_found = 0
         decoded_ok = 0
         for job in existing_jobs:
-            if backfilled >= 100:
+            if backfilled >= 60:
                 break
-            if job.get("pdf_v2_checked") or (job.get("notification_pdf_url", "").lower().split("?")[0].endswith(".pdf")):
+            if job.get("details_v3_checked"):
                 continue
             src_url = job.get("source_article_url") or job.get("official_url", "")
             if not src_url or src_url == "#":
-                job["pdf_v2_checked"] = True
+                job["details_v3_checked"] = True
                 continue
-            extracted = extract_pdf_and_official_links(src_url)
+            extracted = extract_pdf_and_official_links(src_url, title=job.get("title", ""))
             if extracted.get("decoded_url"):
                 job["source_article_url"] = extracted["decoded_url"]
                 decoded_ok += 1
@@ -1440,9 +1528,13 @@ def main() -> int:
                 pdfs_found += 1
             if extracted["apply_url"] and not job.get("apply_url"):
                 job["apply_url"] = extracted["apply_url"]
+            for k, v in (extracted.get("fields") or {}).items():
+                if not job.get(k) or str(job.get(k, "")).startswith(("Check ", "As per ")):
+                    job[k] = v
             job["pdf_v2_checked"] = True
+            job["details_v3_checked"] = True
             backfilled += 1
-            time.sleep(0.25)
+            time.sleep(0.2)
         if backfilled:
             print(f"[INFO] Backfilled {backfilled} jobs (decoded {decoded_ok} Google News URLs, found {pdfs_found} direct PDFs).")
     else:
