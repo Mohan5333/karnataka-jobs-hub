@@ -14,6 +14,26 @@
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
+  function shuffleQuiz(quizObj) {
+    const qs = quizObj.questions.map((q) => {
+      const idxs = q.options.map((_, i) => i);
+      for (let i = idxs.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [idxs[i], idxs[j]] = [idxs[j], idxs[i]];
+      }
+      return {
+        ...q,
+        options: idxs.map((i) => q.options[i]),
+        answer: idxs.indexOf(q.answer),
+      };
+    });
+    for (let i = qs.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [qs[i], qs[j]] = [qs[j], qs[i]];
+    }
+    quizObj.questions = qs;
+  }
+
   function renderQuizRunner(container, quizObj) {
     let idx = 0;
     let answers = new Array(quizObj.questions.length).fill(null);
@@ -84,21 +104,25 @@
               <div class="quiz-stat"><strong>${pct}%</strong><span>Accuracy</span></div>
               <div class="quiz-stat"><strong>${attempted} / ${total}</strong><span>Attempted</span></div>
             </div>
-            <button type="button" class="btn btn-primary" data-action="retry">Retry Quiz / ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</button>
+            <div class="cta-buttons" style="justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px;">
+              <button type="button" class="btn btn-primary" data-action="shuffle-retry">🔀 Shuffle &amp; New Order / ಹೊಸ ಕ್ರಮದಲ್ಲಿ ಪ್ರಯತ್ನಿಸಿ</button>
+              <button type="button" class="btn btn-secondary" data-action="retry">↻ Retry Same / ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</button>
+              <a class="btn btn-secondary" href="/mock-tests">More Mock Tests &rarr;</a>
+            </div>
           </div>
           <div class="quiz-review-list">${reviewHtml}</div>
         `;
-        const retryBtn = container.querySelector('[data-action="retry"]');
-        if (retryBtn) {
-          retryBtn.addEventListener('click', () => {
-            idx = 0;
-            answers = new Array(total).fill(null);
-            submitted = false;
-            remaining = Math.max(60, (quizObj.duration_minutes || 10) * 60);
-            draw();
-            startTimer();
-          });
-        }
+        const resetRun = (doShuffle) => {
+          if (doShuffle) shuffleQuiz(quizObj);
+          idx = 0;
+          answers = new Array(quizObj.questions.length).fill(null);
+          submitted = false;
+          remaining = Math.max(60, (quizObj.duration_minutes || 10) * 60);
+          draw();
+          startTimer();
+        };
+        container.querySelector('[data-action="shuffle-retry"]')?.addEventListener('click', () => resetRun(true));
+        container.querySelector('[data-action="retry"]')?.addEventListener('click', () => resetRun(false));
         return;
       }
 
