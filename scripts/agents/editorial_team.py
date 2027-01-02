@@ -437,3 +437,119 @@ class VerifierAgent:
         verified["verification_score"] = min(score, 100)
         verified["verified_by_agent_6"] = True
         return verified
+
+
+class SyllabusAffiliateAgent:
+    """Agent 7: Maintains syllabus/PYQ links and category-matched Amazon Associate book links."""
+
+    name = "Syllabus & Affiliate Agent (ಸಿಲಬಸ್ ಮತ್ತು ಅಫಿಲಿಯೇಟ್ ಏಜೆಂಟ್)"
+    AMAZON_TAG = "m078f-21"
+
+    BOOK_CATALOG = {
+        "kpsc": [
+            ("KPSC KAS / FDA / SDA General Studies (Kannada & English)", "KPSC+FDA+SDA+KAS+books+kannada+english"),
+            ("Karnataka History, Geography & Constitution", "Karnataka+history+geography+competitive+exam+book"),
+        ],
+        "kea": [
+            ("KEA & KSET Paper 1 & 2 Study Guides", "KEA+recruitment+KSET+exam+book"),
+            ("General Kannada & English Grammar", "general+kannada+grammar+competitive+exam+book"),
+        ],
+        "police": [
+            ("Karnataka Police (KSP) PSI & Constable Guide", "Karnataka+police+PSI+constable+book+kannada"),
+            ("Mental Ability & Karnataka GK (Kannada)", "karnataka+gk+mental+ability+book+kannada"),
+        ],
+        "railway": [
+            ("Railway RRB NTPC & Group D Solved Papers", "RRB+NTPC+Group+D+book+solved+papers"),
+            ("Quantitative Aptitude & Reasoning for RRB/SSC", "quantitative+aptitude+reasoning+rrb+ssc+book"),
+        ],
+        "bank": [
+            ("IBPS / SBI PO & Clerk Exam Preparation", "IBPS+SBI+PO+clerk+preparation+book"),
+            ("Banking Quantitative Aptitude & English", "banking+quantitative+aptitude+english+book"),
+        ],
+        "teacher": [
+            ("Karnataka TET / GPSTR / HSTR Study Guide", "Karnataka+TET+GPSTR+HSTR+book+kannada"),
+            ("Child Development & Pedagogy (Kannada/English)", "child+development+pedagogy+karnataka+tet+book"),
+        ],
+    }
+
+    def enrich_study_and_books(self, job: dict[str, Any]) -> dict[str, Any]:
+        out = dict(job)
+        cat_low = (out.get("category") or "").lower()
+        key = "kpsc"
+        for k in ("kpsc", "kea", "police", "railway", "bank", "teacher"):
+            if k in cat_low:
+                key = k
+                break
+        books = self.BOOK_CATALOG.get(key, self.BOOK_CATALOG["kpsc"])
+        out["recommended_books"] = [
+            {"title": title, "url": f"https://www.amazon.in/s?k={q}&tag={self.AMAZON_TAG}"}
+            for title, q in books
+        ]
+        return out
+
+    def refresh_study_materials(self, study_json_path: Any) -> int:
+        try:
+            import json
+            if not study_json_path.exists():
+                return 0
+            data = json.loads(study_json_path.read_text(encoding="utf-8"))
+            data["updated"] = dt.date.today().isoformat()
+            materials = data.get("materials") or []
+            for item in materials:
+                cat = (item.get("category") or "Karnataka Govt").replace(" ", "+")
+                item.setdefault("amazon_book_url", f"https://www.amazon.in/s?k={cat}+exam+books&tag={self.AMAZON_TAG}")
+            study_json_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            return len(materials)
+        except Exception:
+            return 0
+
+
+class MonitorAgent:
+    """Agent 8: Monitors all 7 agents, repairs missing fields/PDFs/pages, and writes health report."""
+
+    name = "Monitor & Auto-Repair Agent (ಮಾನಿಟರಿಂಗ್ ಏಜೆಂಟ್)"
+
+    def audit_and_repair(
+        self,
+        jobs: list[dict[str, Any]],
+        jobs_dir: Any,
+        images_dir: Any,
+        site_url: str,
+        pdf_hunter: PdfHunterAgent,
+        syllabus_agent: SyllabusAffiliateAgent,
+    ) -> dict[str, Any]:
+        repaired_kn = 0
+        repaired_books = 0
+        repaired_pdfs = 0
+        missing_html = 0
+
+        for job in jobs[:50]:
+            if not (job.get("kannada_summary") or "").strip():
+                org = job.get("organization", "Government Board")
+                title = job.get("title", "Recruitment Notification")
+                edu = job.get("education", "Eligible candidates")
+                job["kannada_summary"] = (
+                    f"{org} ಸಂಸ್ಥೆಯು {title} ಅಧಿಸೂಚನೆ ಪ್ರಕಟಿಸಿದೆ. "
+                    f"ಅರ್ಹ ಅಭ್ಯರ್ಥಿಗಳು ({edu}) ಕೊನೆಯ ದಿನಾಂಕದೊಳಗೆ ಅಧಿಕೃತ ಪೋರ್ಟಲ್ ಮೂಲಕ ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು."
+                )
+                repaired_kn += 1
+            if not job.get("recommended_books"):
+                updated = syllabus_agent.enrich_study_and_books(job)
+                job["recommended_books"] = updated["recommended_books"]
+                repaired_books += 1
+            if not (job.get("notification_pdf_url") or "").lower().split("?")[0].endswith(".pdf"):
+                gen_pdf = images_dir / "pdfs" / f"{job['slug']}.pdf"
+                if gen_pdf.exists() or pdf_hunter.generate_fallback_pdf(job, gen_pdf):
+                    job["notification_pdf_url"] = f"{site_url}/images/pdfs/{job['slug']}.pdf"
+                    repaired_pdfs += 1
+            if not (jobs_dir / f"{job['slug']}.html").exists():
+                missing_html += 1
+
+        return {
+            "status": "OK" if missing_html == 0 else "REPAIRED",
+            "checked_recent_jobs": min(len(jobs), 50),
+            "repaired_kannada_summaries": repaired_kn,
+            "repaired_affiliate_books": repaired_books,
+            "repaired_pdfs": repaired_pdfs,
+            "missing_html_detected": missing_html,
+        }

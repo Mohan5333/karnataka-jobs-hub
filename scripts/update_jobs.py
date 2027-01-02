@@ -33,9 +33,11 @@ if str(SCRIPTS_DIR) not in sys.path:
 from agents.editorial_team import (  # noqa: E402
     AnalyzerAgent,
     CreatorAgent,
+    MonitorAgent,
     PdfHunterAgent,
     PublisherAgent,
     ScoutAgent,
+    SyllabusAffiliateAgent,
     VerifierAgent,
 )
 
@@ -1463,6 +1465,8 @@ def main() -> int:
     publisher = PublisherAgent()
     pdf_hunter = PdfHunterAgent()
     verifier = VerifierAgent()
+    syllabus_agent = SyllabusAffiliateAgent()
+    monitor_agent = MonitorAgent()
     scout_checked = 0
     scout_rejected = 0
     analyzed_count = 0
@@ -1595,6 +1599,7 @@ def main() -> int:
                     job = creator.enrich_job(job, re_analysis, re_prov)
                     reanalyzed_count += 1
                 job = verifier.verify_and_score(job)
+                job = syllabus_agent.enrich_study_and_books(job)
                 if not (job.get("notification_pdf_url") or "").lower().split("?")[0].endswith(".pdf"):
                     gen_pdf_path = IMAGES_DIR / "pdfs" / f"{slug}.pdf"
                     src_page = job.get("source_article_url") or job.get("apply_url") or job.get("official_url", "")
@@ -1738,6 +1743,11 @@ def main() -> int:
             build_article_html(job, site_url), encoding="utf-8"
         )
 
+    study_count = syllabus_agent.refresh_study_materials(DATA_DIR / "study_materials.json")
+    monitor_summary = monitor_agent.audit_and_repair(
+        existing_jobs, JOBS_DIR, IMAGES_DIR, site_url, pdf_hunter, syllabus_agent
+    )
+
     JOBS_JSON.write_text(json.dumps(existing_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     report = publisher.build_report(
@@ -1748,8 +1758,11 @@ def main() -> int:
         published_count=new_count,
         providers_used=providers_used,
     )
+    report["agents_count"] = 8
     report["agents"]["5_pdf_hunter"] = {"hunted": hunted_count, "pdfs_recovered": pdfs_recovered}
     report["agents"]["6_verifier"] = {"verified": analyzed_count, "reanalyzed": reanalyzed_count}
+    report["agents"]["7_syllabus_affiliate"] = {"study_materials_updated": study_count, "amazon_tag": syllabus_agent.AMAZON_TAG}
+    report["agents"]["8_monitor"] = monitor_summary
     (DATA_DIR / "agent-report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

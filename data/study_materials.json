@@ -1,11 +1,20 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2027-01-02",
   "license_note": "All links point exclusively to official government exam portals, free public-domain / open educational textbooks (NCERT, KTBS, DIKSHA), and official syllabus/previous-paper portals. Zero copyrighted commercial books or pirated PDFs.",
   "materials": [
     {
       "id": "kpsc-syllabus-official",
       "category": "KPSC",
-      "match_keywords": ["kpsc", "kas", "fda", "sda", "pdo", "village accountant", "group c", "gazetted"],
+      "match_keywords": [
+        "kpsc",
+        "kas",
+        "fda",
+        "sda",
+        "pdo",
+        "village accountant",
+        "group c",
+        "gazetted"
+      ],
       "type": "Syllabus & Previous Papers",
       "language": "Kannada / English",
       "title": "KPSC Official Syllabus & Previous Year Question Papers",
@@ -13,12 +22,28 @@
       "source_name": "Karnataka Public Service Commission (kpsc.kar.nic.in)",
       "url": "https://kpsc.kar.nic.in/",
       "free_official": true,
-      "topics": ["General Studies", "General Kannada", "General English", "Mental Ability", "Karnataka History & Geography"]
+      "topics": [
+        "General Studies",
+        "General Kannada",
+        "General English",
+        "Mental Ability",
+        "Karnataka History & Geography"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=KPSC+exam+books&tag=m078f-21"
     },
     {
       "id": "kea-official-portal",
       "category": "KEA",
-      "match_keywords": ["kea", "kcet", "ugcet", "kset", "kptcl", "fda", "sda", "assistant"],
+      "match_keywords": [
+        "kea",
+        "kcet",
+        "ugcet",
+        "kset",
+        "kptcl",
+        "fda",
+        "sda",
+        "assistant"
+      ],
       "type": "Official Syllabus & Exam Info",
       "language": "Kannada / English",
       "title": "KEA Official Notifications, Syllabus & Model Question Papers",
@@ -26,12 +51,30 @@
       "source_name": "Karnataka Examinations Authority (cetonline.karnataka.gov.in)",
       "url": "https://cetonline.karnataka.gov.in/kea/",
       "free_official": true,
-      "topics": ["UGC/KSET Paper 1 & 2", "UGCET PCM/PCB", "KPTCL & Recruitment Exams", "Answer Keys"]
+      "topics": [
+        "UGC/KSET Paper 1 & 2",
+        "UGCET PCM/PCB",
+        "KPTCL & Recruitment Exams",
+        "Answer Keys"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=KEA+exam+books&tag=m078f-21"
     },
     {
       "id": "ktbs-free-textbooks",
       "category": "General GK & Kannada",
-      "match_keywords": ["sslc", "10th", "puc", "12th", "kannada", "gpstr", "teacher", "tet", "kpsc", "police", "pdo"],
+      "match_keywords": [
+        "sslc",
+        "10th",
+        "puc",
+        "12th",
+        "kannada",
+        "gpstr",
+        "teacher",
+        "tet",
+        "kpsc",
+        "police",
+        "pdo"
+      ],
       "type": "Free Official Textbooks (PDF)",
       "language": "Kannada / English",
       "title": "Karnataka KTBS Free School Textbooks (Class 1–10 PDFs)",
@@ -39,12 +82,32 @@
       "source_name": "KTBS Karnataka (textbooks.karnataka.gov.in)",
       "url": "https://textbooks.karnataka.gov.in/",
       "free_official": true,
-      "topics": ["Kannada Grammar (ವ್ಯಾಕರಣ)", "Social Science", "Karnataka History", "General Science", "Mathematics Basics"]
+      "topics": [
+        "Kannada Grammar (ವ್ಯಾಕರಣ)",
+        "Social Science",
+        "Karnataka History",
+        "General Science",
+        "Mathematics Basics"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=General+GK+&+Kannada+exam+books&tag=m078f-21"
     },
     {
       "id": "ncert-free-pdfs",
       "category": "Quantitative Aptitude & Foundation",
-      "match_keywords": ["ncert", "upsc", "kas", "rrb", "ssc", "bank", "ibps", "central", "railway", "capf", "nda", "cds"],
+      "match_keywords": [
+        "ncert",
+        "upsc",
+        "kas",
+        "rrb",
+        "ssc",
+        "bank",
+        "ibps",
+        "central",
+        "railway",
+        "capf",
+        "nda",
+        "cds"
+      ],
       "type": "Free Official Textbooks (PDF)",
       "language": "English / Hindi",
       "title": "NCERT Official Free e-Textbooks (Class 6–12 PDF Downloads)",
@@ -52,12 +115,29 @@
       "source_name": "NCERT Official Portal (ncert.nic.in/textbook.php)",
       "url": "https://ncert.nic.in/textbook.php",
       "free_official": true,
-      "topics": ["Polity & Constitution", "Geography", "Modern History", "Economics", "Physics / Chemistry / Biology"]
+      "topics": [
+        "Polity & Constitution",
+        "Geography",
+        "Modern History",
+        "Economics",
+        "Physics / Chemistry / Biology"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=Quantitative+Aptitude+&+Foundation+exam+books&tag=m078f-21"
     },
     {
       "id": "diksha-learning",
       "category": "Teacher",
-      "match_keywords": ["teacher", "gpstr", "hstr", "tet", "kartet", "b.ed", "lecturer", "kset", "professor"],
+      "match_keywords": [
+        "teacher",
+        "gpstr",
+        "hstr",
+        "tet",
+        "kartet",
+        "b.ed",
+        "lecturer",
+        "kset",
+        "professor"
+      ],
       "type": "Official Open Learning",
       "language": "Kannada / English",
       "title": "DIKSHA Digital Learning Portal — Teacher & Exam Prep Courses",
@@ -65,12 +145,27 @@
       "source_name": "Ministry of Education India (diksha.gov.in)",
       "url": "https://diksha.gov.in/",
       "free_official": true,
-      "topics": ["Pedagogy", "Child Development", "Kannada Medium Lessons", "Teaching Methodology"]
+      "topics": [
+        "Pedagogy",
+        "Child Development",
+        "Kannada Medium Lessons",
+        "Teaching Methodology"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=Teacher+exam+books&tag=m078f-21"
     },
     {
       "id": "rrb-railway-official",
       "category": "Railway",
-      "match_keywords": ["rrb", "railway", "ntpc", "group d", "alp", "station master", "je", "rpf"],
+      "match_keywords": [
+        "rrb",
+        "railway",
+        "ntpc",
+        "group d",
+        "alp",
+        "station master",
+        "je",
+        "rpf"
+      ],
       "type": "Syllabus & CBT Guide",
       "language": "Kannada / English / Hindi",
       "title": "RRB Bengaluru Official Recruitment, CEN Syllabus & Mock Links",
@@ -78,12 +173,28 @@
       "source_name": "RRB Bengaluru (rrbbnc.gov.in)",
       "url": "https://www.rrbbnc.gov.in/",
       "free_official": true,
-      "topics": ["Quantitative Aptitude", "General Intelligence & Reasoning", "General Science", "Current Affairs"]
+      "topics": [
+        "Quantitative Aptitude",
+        "General Intelligence & Reasoning",
+        "General Science",
+        "Current Affairs"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=Railway+exam+books&tag=m078f-21"
     },
     {
       "id": "ksp-police-official",
       "category": "Police",
-      "match_keywords": ["police", "psi", "constable", "pc", "ksp", "ksrp", "dar", "car", "sub inspector"],
+      "match_keywords": [
+        "police",
+        "psi",
+        "constable",
+        "pc",
+        "ksp",
+        "ksrp",
+        "dar",
+        "car",
+        "sub inspector"
+      ],
       "type": "Syllabus & Physical Standards",
       "language": "Kannada / English",
       "title": "Karnataka State Police (KSP) PSI & Constable Official Recruitment",
@@ -91,12 +202,30 @@
       "source_name": "Karnataka State Police (ksp.karnataka.gov.in)",
       "url": "https://ksp.karnataka.gov.in/",
       "free_official": true,
-      "topics": ["Essay & Precis Writing", "Translation (Kannada/English)", "General Studies", "Physical Endurance (ET/PST)"]
+      "topics": [
+        "Essay & Precis Writing",
+        "Translation (Kannada/English)",
+        "General Studies",
+        "Physical Endurance (ET/PST)"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=Police+exam+books&tag=m078f-21"
     },
     {
       "id": "ssc-official-syllabus",
       "category": "Central Board",
-      "match_keywords": ["ssc", "cgl", "chsl", "mts", "gd", "cpo", "capf", "crpf", "bsf", "cisf", "paramedical"],
+      "match_keywords": [
+        "ssc",
+        "cgl",
+        "chsl",
+        "mts",
+        "gd",
+        "cpo",
+        "capf",
+        "crpf",
+        "bsf",
+        "cisf",
+        "paramedical"
+      ],
       "type": "Syllabus & Answer Keys",
       "language": "English / Hindi / Kannada",
       "title": "Staff Selection Commission (SSC) Official Syllabus & Notice Portal",
@@ -104,12 +233,28 @@
       "source_name": "SSC India (ssc.gov.in)",
       "url": "https://ssc.gov.in/",
       "free_official": true,
-      "topics": ["Quantitative Aptitude", "English Comprehension", "Reasoning Ability", "General Awareness"]
+      "topics": [
+        "Quantitative Aptitude",
+        "English Comprehension",
+        "Reasoning Ability",
+        "General Awareness"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=Central+Board+exam+books&tag=m078f-21"
     },
     {
       "id": "ibps-sbi-bank",
       "category": "Bank",
-      "match_keywords": ["bank", "ibps", "sbi", "po", "clerk", "so", "nabard", "rbi", "rrb bank"],
+      "match_keywords": [
+        "bank",
+        "ibps",
+        "sbi",
+        "po",
+        "clerk",
+        "so",
+        "nabard",
+        "rbi",
+        "rrb bank"
+      ],
       "type": "Syllabus & Exam Pattern",
       "language": "English / Kannada",
       "title": "IBPS Official Exam Information, Handouts & Sample Test Portal",
@@ -117,12 +262,25 @@
       "source_name": "IBPS India (ibps.in)",
       "url": "https://www.ibps.in/",
       "free_official": true,
-      "topics": ["Quantitative Aptitude", "Data Interpretation", "Logical Reasoning", "Banking Awareness"]
+      "topics": [
+        "Quantitative Aptitude",
+        "Data Interpretation",
+        "Logical Reasoning",
+        "Banking Awareness"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=Bank+exam+books&tag=m078f-21"
     },
     {
       "id": "postal-gds-official",
       "category": "Postal",
-      "match_keywords": ["post", "postal", "gds", "gramin dak sevak", "postman", "mts"],
+      "match_keywords": [
+        "post",
+        "postal",
+        "gds",
+        "gramin dak sevak",
+        "postman",
+        "mts"
+      ],
       "type": "Official Merit & Selection Guide",
       "language": "Kannada / English",
       "title": "India Post GDS Online Official Engagement Rules & Notification",
@@ -130,12 +288,28 @@
       "source_name": "India Post GDS Portal (indiapostgdsonline.gov.in)",
       "url": "https://indiapostgdsonline.gov.in/",
       "free_official": true,
-      "topics": ["SSLC Marks Merit Rules", "Local Language (Kannada)", "Document Verification Checklist"]
+      "topics": [
+        "SSLC Marks Merit Rules",
+        "Local Language (Kannada)",
+        "Document Verification Checklist"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=Postal+exam+books&tag=m078f-21"
     },
     {
       "id": "pib-current-affairs",
       "category": "General GK & Kannada",
-      "match_keywords": ["current affairs", "gk", "upsc", "kpsc", "kas", "bank", "railway", "ssc", "psi", "defence"],
+      "match_keywords": [
+        "current affairs",
+        "gk",
+        "upsc",
+        "kpsc",
+        "kas",
+        "bank",
+        "railway",
+        "ssc",
+        "psi",
+        "defence"
+      ],
       "type": "Free Official Current Affairs",
       "language": "English / Hindi",
       "title": "Press Information Bureau (PIB) — Daily Govt Schemes & Current Affairs",
@@ -143,12 +317,28 @@
       "source_name": "PIB Government of India (pib.gov.in)",
       "url": "https://pib.gov.in/",
       "free_official": true,
-      "topics": ["Government Schemes", "Economy & Budget", "Science & ISRO", "National & International Affairs"]
+      "topics": [
+        "Government Schemes",
+        "Economy & Budget",
+        "Science & ISRO",
+        "National & International Affairs"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=General+GK+&+Kannada+exam+books&tag=m078f-21"
     },
     {
       "id": "karnataka-gazette",
       "category": "Karnataka Jobs",
-      "match_keywords": ["karnataka", "gazette", "quota", "rural", "govt", "district", "anganwadi", "wcd", "dc office"],
+      "match_keywords": [
+        "karnataka",
+        "gazette",
+        "quota",
+        "rural",
+        "govt",
+        "district",
+        "anganwadi",
+        "wcd",
+        "dc office"
+      ],
       "type": "Official State Orders & Rules",
       "language": "Kannada / English",
       "title": "Karnataka Government Official Portal & Recruitment Orders",
@@ -156,12 +346,29 @@
       "source_name": "Government of Karnataka (karnataka.gov.in)",
       "url": "https://karnataka.gov.in/",
       "free_official": true,
-      "topics": ["State Recruitment Rules", "Rural & Reservation Certificates", "District Updates"]
+      "topics": [
+        "State Recruitment Rules",
+        "Rural & Reservation Certificates",
+        "District Updates"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=Karnataka+Jobs+exam+books&tag=m078f-21"
     },
     {
       "id": "swayam-free-courses",
       "category": "Quantitative Aptitude & Foundation",
-      "match_keywords": ["aptitude", "maths", "reasoning", "computer", "degree", "b.e", "b.tech", "je", "nmdc", "esic", "navy"],
+      "match_keywords": [
+        "aptitude",
+        "maths",
+        "reasoning",
+        "computer",
+        "degree",
+        "b.e",
+        "b.tech",
+        "je",
+        "nmdc",
+        "esic",
+        "navy"
+      ],
       "type": "Free Official Video & PDF Courses",
       "language": "English / Regional",
       "title": "SWAYAM (Govt of India) — Free Aptitude, Computer & Engineering Courses",
@@ -169,7 +376,13 @@
       "source_name": "SWAYAM Portal (swayam.gov.in)",
       "url": "https://swayam.gov.in/",
       "free_official": true,
-      "topics": ["Quantitative Aptitude", "Computer Basics", "Communication Skills", "Engineering Fundamentals"]
+      "topics": [
+        "Quantitative Aptitude",
+        "Computer Basics",
+        "Communication Skills",
+        "Engineering Fundamentals"
+      ],
+      "amazon_book_url": "https://www.amazon.in/s?k=Quantitative+Aptitude+&+Foundation+exam+books&tag=m078f-21"
     }
   ]
 }
