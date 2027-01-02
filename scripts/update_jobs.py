@@ -1595,6 +1595,11 @@ def main() -> int:
                     job = creator.enrich_job(job, re_analysis, re_prov)
                     reanalyzed_count += 1
                 job = verifier.verify_and_score(job)
+                if not (job.get("notification_pdf_url") or "").lower().split("?")[0].endswith(".pdf"):
+                    gen_pdf_path = IMAGES_DIR / "pdfs" / f"{slug}.pdf"
+                    if pdf_hunter.generate_fallback_pdf(job, gen_pdf_path):
+                        job["notification_pdf_url"] = f"{site_url}/images/pdfs/{slug}.pdf"
+                        pdfs_recovered += 1
                 if not publisher.validate_job(job):
                     continue
                 job["pdf_v2_checked"] = True
@@ -1650,6 +1655,12 @@ def main() -> int:
                 an_b, prov_b = analyzer.analyze(job, raw_txt)
                 job.update(creator.enrich_job(job, an_b, prov_b))
             job.update(verifier.verify_and_score(job))
+            if not (job.get("notification_pdf_url") or "").lower().split("?")[0].endswith(".pdf"):
+                gen_pdf_path = IMAGES_DIR / "pdfs" / f"{job['slug']}.pdf"
+                if pdf_hunter.generate_fallback_pdf(job, gen_pdf_path):
+                    job["notification_pdf_url"] = f"{site_url}/images/pdfs/{job['slug']}.pdf"
+                    pdfs_recovered += 1
+                    pdfs_found += 1
             job["pdf_v2_checked"] = True
             job["details_v3_checked"] = True
             job["pdf_hunted_v4"] = True

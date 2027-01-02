@@ -269,6 +269,92 @@ class PdfHunterAgent:
             pass
         return "", ""
 
+    def generate_fallback_pdf(self, job: dict[str, Any], out_pdf_path: Any) -> bool:
+        """
+        Generates a clean A4 Notification Summary PDF (via Pillow) when the
+        official portal only provides an HTML/image notice and no direct .pdf.
+        """
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+            import textwrap
+
+            W, H = 1240, 1754  # A4 at 150 DPI
+            img = Image.new("RGB", (W, H), "#ffffff")
+            draw = ImageDraw.Draw(img)
+
+            font_lg = ImageFont.load_default()
+            font_md = ImageFont.load_default()
+            for fp in (
+                "C:/Windows/Fonts/arialbd.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            ):
+                try:
+                    font_lg = ImageFont.truetype(fp, 34)
+                    font_md = ImageFont.truetype(fp, 24)
+                    break
+                except Exception:
+                    continue
+            font_sm = font_md
+            for fp in (
+                "C:/Windows/Fonts/arial.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            ):
+                try:
+                    font_sm = ImageFont.truetype(fp, 21)
+                    break
+                except Exception:
+                    continue
+
+            # Header band
+            draw.rectangle([0, 0, W, 150], fill="#0b4f8c")
+            draw.text((50, 35), "KARNATAKA JOBS HUB - OFFICIAL NOTICE SUMMARY", fill="#ffffff", font=font_lg)
+            draw.text((50, 92), f"Verified & Structured by AI Editorial Team | {job.get('posted_date', '')}", fill="#dbeafe", font=font_sm)
+
+            y = 190
+            title_lines = textwrap.wrap(str(job.get("title", "Government Job Notification")), width=56)
+            for ln in title_lines[:3]:
+                draw.text((50, y), ln, fill="#0f172a", font=font_lg)
+                y += 44
+            y += 16
+            draw.line([50, y, W - 50, y], fill="#cbd5e1", width=2)
+            y += 28
+
+            rows = [
+                ("Organization / Board", str(job.get("organization", "-"))),
+                ("Category", str(job.get("category", "-"))),
+                ("State / Location", str(job.get("state", "Karnataka"))),
+                ("Total Vacancies", str(job.get("vacancies", "Check Official Notice"))),
+                ("Qualification", str(job.get("education", "-"))),
+                ("Age Limit", str(job.get("age_limit", "-"))),
+                ("Pay Scale", str(job.get("pay_scale", "-"))),
+                ("Selection Process", str(job.get("selection_process", "-"))),
+                ("Last Date to Apply", str(job.get("last_date", "-"))),
+                ("Official Portal", str(job.get("apply_url") or job.get("official_url") or "-")),
+            ]
+            for label, val in rows:
+                draw.rectangle([50, y, 390, y + 54], fill="#f1f5f9", outline="#cbd5e1")
+                draw.rectangle([390, y, W - 50, y + 54], fill="#ffffff", outline="#cbd5e1")
+                draw.text((64, y + 14), label, fill="#0b4f8c", font=font_md)
+                val_short = (val[:62] + "...") if len(val) > 65 else val
+                draw.text((406, y + 14), val_short, fill="#1e293b", font=font_sm)
+                y += 54
+
+            y += 28
+            draw.text((50, y), "Overview / Summary:", fill="#0b4f8c", font=font_md)
+            y += 38
+            for ln in textwrap.wrap(str(job.get("summary", "")), width=86)[:10]:
+                draw.text((50, y), ln, fill="#334155", font=font_sm)
+                y += 32
+
+            draw.rectangle([0, H - 80, W, H], fill="#f8fafc")
+            draw.text((50, H - 52), "Source: https://karnatakajobshub.pages.dev/ | Always verify on the official board portal.", fill="#64748b", font=font_sm)
+
+            out_pdf_path.parent.mkdir(parents=True, exist_ok=True)
+            img.save(str(out_pdf_path), "PDF", resolution=150.0)
+            return out_pdf_path.exists()
+        except Exception:
+            return False
+
 
 class VerifierAgent:
     """Agent 6: Verifies links, completeness, and triggers re-analysis if needed."""
