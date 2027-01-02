@@ -552,11 +552,7 @@ class MonitorAgent:
                 updated = syllabus_agent.enrich_study_and_books(job)
                 job["recommended_books"] = updated["recommended_books"]
                 repaired_books += 1
-            if not (job.get("notification_pdf_url") or "").lower().split("?")[0].endswith(".pdf"):
-                gen_pdf = images_dir / "pdfs" / f"{job['slug']}.pdf"
-                if gen_pdf.exists() or pdf_hunter.generate_fallback_pdf(job, gen_pdf):
-                    job["notification_pdf_url"] = f"{site_url}/images/pdfs/{job['slug']}.pdf"
-                    repaired_pdfs += 1
+            # Agent 8 no longer generates fake/summary PDFs; only real official PDFs are allowed.
             if not (jobs_dir / f"{job['slug']}.html").exists():
                 missing_html += 1
 

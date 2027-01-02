@@ -665,7 +665,7 @@ def official_portal_url(org: str, category: str, title: str) -> str:
         ("kea", "https://cetonline.karnataka.gov.in/kea/"),
         ("kset", "https://cetonline.karnataka.gov.in/kea/"),
         ("karnataka examinations authority", "https://cetonline.karnataka.gov.in/kea/"),
-        ("kpsc", "https://kpsc.kar.nic.in/"),
+        ("kpsc", "https://kpsconline.karnataka.gov.in/"),
         ("ksfes", "https://ksfes.karnataka.gov.in/"),
         ("ksp", "https://recruitment.ksp.gov.in/"),
         ("police", "https://recruitment.ksp.gov.in/"),
@@ -708,7 +708,7 @@ def official_portal_url(org: str, category: str, title: str) -> str:
         ("upsc", "https://upsconline.nic.in/"),
         ("india post", "https://indiapostgdsonline.gov.in/"),
         ("gds", "https://indiapostgdsonline.gov.in/"),
-        ("ibps", "https://www.ibps.in/"),
+        ("ibps", "https://ibpsonline.ibps.in/"),
         ("sbi", "https://sbi.co.in/web/careers"),
         ("rbi", "https://opportunities.rbi.org.in/"),
         ("nabard", "https://www.nabard.org/careers-notices1.aspx"),
@@ -1324,7 +1324,7 @@ def post_to_telegram(job: dict[str, Any], site_url: str, png_path: Path | None =
     if requests is None:
         return
 
-    article_url = f"{site_url}/jobs/{job['slug']}"
+    article_url = f"{site_url}/jobs/{job['slug']}.html"
     caption = (
         f"🆕 <b>{html.escape(job['title'])}</b>\n\n"
         f"🏢 {html.escape(job.get('organization', 'Govt Board'))}\n"
@@ -1593,12 +1593,6 @@ def main() -> int:
                     reanalyzed_count += 1
                 job = verifier.verify_and_score(job)
                 job = syllabus_agent.enrich_study_and_books(job)
-                if not (job.get("notification_pdf_url") or "").lower().split("?")[0].endswith(".pdf"):
-                    gen_pdf_path = IMAGES_DIR / "pdfs" / f"{slug}.pdf"
-                    src_page = job.get("source_article_url") or job.get("apply_url") or job.get("official_url", "")
-                    if pdf_hunter.hunt_notice_image_as_pdf(job, src_page, gen_pdf_path, requests, BeautifulSoup) or pdf_hunter.generate_fallback_pdf(job, gen_pdf_path):
-                        job["notification_pdf_url"] = f"{site_url}/images/pdfs/{slug}.pdf"
-                        pdfs_recovered += 1
                 if not publisher.validate_job(job):
                     continue
                 job["pdf_v2_checked"] = True
@@ -1654,13 +1648,6 @@ def main() -> int:
                 an_b, prov_b = analyzer.analyze(job, raw_txt)
                 job.update(creator.enrich_job(job, an_b, prov_b))
             job.update(verifier.verify_and_score(job))
-            if not (job.get("notification_pdf_url") or "").lower().split("?")[0].endswith(".pdf"):
-                gen_pdf_path = IMAGES_DIR / "pdfs" / f"{job['slug']}.pdf"
-                src_page = job.get("source_article_url") or job.get("apply_url") or job.get("official_url", "")
-                if pdf_hunter.hunt_notice_image_as_pdf(job, src_page, gen_pdf_path, requests, BeautifulSoup) or pdf_hunter.generate_fallback_pdf(job, gen_pdf_path):
-                    job["notification_pdf_url"] = f"{site_url}/images/pdfs/{job['slug']}.pdf"
-                    pdfs_recovered += 1
-                    pdfs_found += 1
             job["pdf_v2_checked"] = True
             job["details_v3_checked"] = True
             job["pdf_hunted_v4"] = True
