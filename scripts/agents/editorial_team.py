@@ -1,0 +1,298 @@
+"""
+4-Agent AI Editorial Pipeline mimicking a human FreeJobAlert editorial team:
+  1. Scout Agent     - Filters noise, decodes URLs, gathers raw PDF & webpage text.
+  2. Analyzer Agent  - Reads official text with AI, extracts exact structured fields.
+  3. Creator Agent   - Writes clean English + Kannada summaries, vacancy tables, steps.
+  4. Publisher Agent - Validates quality, logs 4-agent run report, prepares publish.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+from typing import Any
+
+from agents.llm_client import call_llm_json
+
+
+NON_JOB_KEYWORDS = (
+    "stock market",
+    "share price",
+    "cricket",
+    "ipl",
+    "movie review",
+    "box office",
+    "horoscope",
+    "weather forecast",
+    "political rally",
+    "election campaign",
+    "murder",
+    "accident",
+)
+
+JOB_SIGNAL_KEYWORDS = (
+    "recruit",
+    "vacancy",
+    "vacancies",
+    "notification",
+    "apply",
+    "admit card",
+    "hall ticket",
+    "result",
+    "merit list",
+    "answer key",
+    "syllabus",
+    "exam",
+    "kpsc",
+    "kea",
+    "ksp",
+    "rrb",
+    "ssc",
+    "upsc",
+    "ibps",
+    "sbi",
+    "post",
+    "apprentice",
+    "walk-in",
+    "govt",
+    "government",
+)
+
+
+class ScoutAgent:
+    """Agent 1: Filters irrelevant news and prepares clean source text."""
+
+    name = "Scout Agent (ಹುಡುಕುವ ಏಜೆಂಟ್)"
+
+    def is_relevant_candidate(self, title: str, url: str = "") -> tuple[bool, str]:
+        low = f"{title} {url}".lower()
+        for bad in NON_JOB_KEYWORDS:
+            if bad in low:
+                return False, f"filtered_noise:{bad}"
+        if any(sig in low for sig in JOB_SIGNAL_KEYWORDS):
+            return True, "job_signal_matched"
+        return False, "no_job_signal"
+
+
+class AnalyzerAgent:
+    """Agent 2: Reads official PDF/article text and extracts structured facts."""
+
+    name = "Analyzer Agent (ಅನಲೈಸ್ ಏಜೆಂಟ್)"
+
+    def analyze(self, job: dict[str, Any], raw_text: str) -> tuple[dict[str, Any], str]:
+        title = job.get("title", "")
+        org = job.get("organization", "")
+        cat = job.get("category", "Karnataka Jobs")
+        state = job.get("state", "Karnataka")
+        edu = job.get("education", "As per official notification")
+
+        snippet = re.sub(r"\s+", " ", (raw_text or "")).strip()[:5500]
+        if len(snippet) < 80:
+            snippet = f"Title: {title}\nOrganization: {org}\nCategory: {cat}\nState: {state}\nEducation: {edu}"
+
+        prompt = f"""Analyze this Indian government job notification and return ONLY valid JSON with these exact keys:
+{{
+  "is_valid_job": true,
+  "title": "Clean concise job notification title (English)",
+  "organization": "Official board/department name",
+  "category": "One of: Karnataka Jobs, KPSC, KEA, Police, Teacher, Bank, Railway, Central Jobs, Postal, Admit Card, Results, Answer Key, Upcoming Jobs",
+  "education": "Short qualification e.g. 10th Pass / 12th Pass / ITI / Diploma / Any Graduate / B.E / B.Tech / Post Graduate",
+  "vacancies": "Exact total count e.g. 450 Posts or Check Notification",
+  "last_date": "Exact closing date e.g. 25 Jan 2027 or Check Official Notice",
+  "pay_scale": "Exact salary/pay matrix if present else As per official notification",
+  "age_limit": "Exact age range e.g. 18 - 35 Years (relaxation as per govt norms)",
+  "selection_process": "e.g. Written Exam, Physical Test & Document Verification",
+  "important_dates": [["Notification Date", "..."], ["Last Date to Apply", "..."]],
+  "application_fee": [["General / OBC / 2A-3B", "..."], ["SC / ST / Cat-1 / PwD", "..."]],
+  "post_breakdown": [["Post Name", "Vacancies", "Qualification"]],
+  "summary": "2-3 crisp factual English sentences like FreeJobAlert (no fluff).",
+  "kannada_summary": "2-3 clear natural Kannada sentences summarizing organization, posts, qualification, and last date.",
+  "how_to_apply_steps": ["Step 1...", "Step 2...", "Step 3...", "Step 4..."]
+}}
+
+Source metadata:
+Title: {title}
+Organization: {org}
+Category: {cat}
+State: {state}
+
+Extracted Official/Article Text:
+{snippet}"""
+
+        ai_data, provider = call_llm_json(prompt, timeout=25)
+        if ai_data and isinstance(ai_data, dict):
+            return ai_data, provider
+
+        # Heuristic fallback when no LLM API key is configured
+        return {
+            "is_valid_job": True,
+            "title": title,
+            "organization": org,
+            "category": cat,
+            "education": edu,
+            "vacancies": job.get("vacancies", "Check Notification"),
+            "last_date": job.get("last_date", "Check Official Notice"),
+            "pay_scale": job.get("pay_scale", "As per official notification"),
+            "age_limit": job.get("age_limit", "Check Official Notification"),
+            "selection_process": job.get("selection_process", "As per official board rules"),
+            "important_dates": job.get("important_dates"),
+            "application_fee": job.get("application_fee"),
+            "post_breakdown": job.get("post_breakdown") or [[title[:55], str(job.get("vacancies", "Check Notice")), edu]],
+            "summary": job.get("summary", ""),
+            "kannada_summary": (
+                f"{org} ಸಂಸ್ಥೆಯು {title} ಹುದ್ದೆಗಳಿಗೆ ಅಧಿಸೂಚನೆ ಪ್ರಕಟಿಸಿದೆ. "
+                f"ಅರ್ಹ ಅಭ್ಯರ್ಥಿಗಳು ({edu}) ಕೊನೆಯ ದಿನಾಂಕ ({job.get('last_date', 'ಅಧಿಕೃತ ಸೂಚನೆ ನೋಡಿ')}) ಒಳಗೆ ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್ ಮೂಲಕ ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು."
+            ),
+            "how_to_apply_steps": [
+                f"Visit the official portal of {org} using the Important Links table below.",
+                "Download and carefully read the official notification PDF for eligibility and reservation rules.",
+                "Register / log in, fill the online application form, and upload photo, signature, and certificates.",
+                "Pay the applicable fee online, submit the form before the closing date, and save the confirmation printout.",
+            ],
+        }, "heuristic"
+
+
+class CreatorAgent:
+    """Agent 3: Merges analyzed facts into a FreeJobAlert-surpassing bilingual record."""
+
+    name = "Creator Agent (ಕ್ರಿಯೇಟ್ ಮತ್ತು ಅಪ್ಡೇಟ್ ಏಜೆಂಟ್)"
+
+    def enrich_job(self, job: dict[str, Any], analysis: dict[str, Any], provider: str) -> dict[str, Any]:
+        enriched = dict(job)
+        for key in (
+            "title",
+            "organization",
+            "category",
+            "education",
+            "vacancies",
+            "last_date",
+            "pay_scale",
+            "age_limit",
+            "selection_process",
+            "summary",
+            "kannada_summary",
+        ):
+            val = analysis.get(key)
+            if isinstance(val, str) and val.strip():
+                if not val.strip().startswith(("Check ", "As per ")) or not enriched.get(key) or str(enriched.get(key, "")).startswith(("Check ", "As per ")):
+                    enriched[key] = val.strip()
+
+        for list_key in ("important_dates", "application_fee", "post_breakdown", "how_to_apply_steps"):
+            val = analysis.get(list_key)
+            if isinstance(val, list) and len(val) > 0:
+                enriched[list_key] = val
+
+        enriched["ai_provider"] = provider
+        enriched["ai_enriched_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return enriched
+
+
+class PublisherAgent:
+    """Agent 4: Verifies quality and builds the 4-agent run report."""
+
+    name = "Publisher Agent (ಪಬ್ಲಿಶ್ ಮತ್ತು ಅಪ್ಲೋಡ್ ಏಜೆಂಟ್)"
+
+    def validate_job(self, job: dict[str, Any]) -> bool:
+        return bool((job.get("title") or "").strip() and (job.get("slug") or "").strip())
+
+    def build_report(
+        self,
+        scout_checked: int,
+        scout_rejected: int,
+        analyzed_count: int,
+        ai_count: int,
+        published_count: int,
+        providers_used: set[str],
+    ) -> dict[str, Any]:
+        return {
+            "run_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "agents": {
+                "1_scout": {"checked": scout_checked, "rejected_noise": scout_rejected},
+                "2_analyzer": {"analyzed": analyzed_count, "ai_powered": ai_count, "providers": sorted(providers_used)},
+                "3_creator": {"enriched_articles": analyzed_count},
+                "4_publisher": {"published_new": published_count},
+                "5_pdf_hunter": {"hunted": 0, "pdfs_recovered": 0},
+                "6_verifier": {"verified": analyzed_count, "reanalyzed": 0},
+            },
+        }
+
+
+class PdfHunterAgent:
+    """Agent 5: Recovers missing official .pdf links from official board portals."""
+
+    name = "PDF Hunter Agent (ಪಿಡಿಎಫ್ ಹುಡುಕುವ ಏಜೆಂಟ್)"
+
+    def hunt_pdf(
+        self,
+        job: dict[str, Any],
+        portal_url: str,
+        requests_mod: Any,
+        bs4_cls: Any,
+        pdf_reader_cls: Any,
+    ) -> tuple[str, str]:
+        """Returns (pdf_url, pdf_text) if recovered from portal_url, else ('', '')."""
+        if not portal_url or not portal_url.startswith(("http://", "https://")) or requests_mod is None or bs4_cls is None:
+            return "", ""
+        headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"}
+        title_tokens = {w for w in re.findall(r"[a-z0-9]{3,}", (job.get("title") or "").lower()) if w not in {"2026", "2027", "jobs", "recruitment", "notification"}}
+        try:
+            resp = requests_mod.get(portal_url, headers=headers, timeout=10, allow_redirects=True)
+            if not resp.ok or "text/html" not in resp.headers.get("Content-Type", "").lower():
+                return "", ""
+            soup = bs4_cls(resp.text[:300000], "html.parser")
+            best_score = 0
+            best_pdf = ""
+            from urllib.parse import urljoin
+            for a in soup.find_all("a", href=True):
+                href = urljoin(resp.url or portal_url, a["href"].strip())
+                if not href.lower().split("?")[0].endswith(".pdf"):
+                    continue
+                txt = (a.get_text(" ", strip=True) or "").lower()
+                combo = f"{href.lower()} {txt}"
+                overlap = sum(1 for tok in title_tokens if tok in combo)
+                if overlap > best_score:
+                    best_score = overlap
+                    best_pdf = href
+            if best_pdf and best_score >= 1:
+                ptxt = ""
+                if pdf_reader_cls is not None:
+                    try:
+                        import io
+                        pr = requests_mod.get(best_pdf, headers=headers, timeout=10)
+                        if pr.ok and pr.content[:4] == b"%PDF":
+                            reader = pdf_reader_cls(io.BytesIO(pr.content))
+                            ptxt = " ".join((p.extract_text() or "") for p in reader.pages[:4])[:6000]
+                    except Exception:
+                        pass
+                return best_pdf, ptxt
+        except Exception:
+            pass
+        return "", ""
+
+
+class VerifierAgent:
+    """Agent 6: Verifies links, completeness, and triggers re-analysis if needed."""
+
+    name = "Verifier Agent (ಪರಿಶೀಲನಾ ಏಜೆಂಟ್)"
+
+    def needs_reanalysis(self, job: dict[str, Any]) -> bool:
+        placeholders = ("Check Notification", "Check Official Notice", "As per official notification", "")
+        return (
+            str(job.get("vacancies", "")).strip() in placeholders
+            or str(job.get("last_date", "")).strip() in placeholders
+        )
+
+    def verify_and_score(self, job: dict[str, Any]) -> dict[str, Any]:
+        verified = dict(job)
+        score = 40
+        if (verified.get("notification_pdf_url") or "").startswith(("http://", "https://")):
+            score += 20
+        if not str(verified.get("vacancies", "")).startswith(("Check ", "As per ")):
+            score += 15
+        if not str(verified.get("last_date", "")).startswith(("Check ", "As per ")):
+            score += 15
+        if (verified.get("kannada_summary") or "").strip():
+            score += 10
+        verified["verification_score"] = min(score, 100)
+        verified["verified_by_agent_6"] = True
+        return verified

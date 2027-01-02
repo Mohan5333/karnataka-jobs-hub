@@ -26,6 +26,19 @@ except ImportError:
     PdfReader = None
 
 ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from agents.editorial_team import (  # noqa: E402
+    AnalyzerAgent,
+    CreatorAgent,
+    PdfHunterAgent,
+    PublisherAgent,
+    ScoutAgent,
+    VerifierAgent,
+)
+
 DATA_DIR = ROOT / "data"
 JOBS_DIR = ROOT / "jobs"
 IMAGES_DIR = ROOT / "images"
@@ -281,7 +294,7 @@ def extract_pdf_and_official_links(article_url: str, fallback_portal: str = "", 
     to grab any REAL direct notification `.pdf` link and official `.gov.in`/`.nic.in`/board portal link.
     Never fabricates URLs; returns empty strings if none are found.
     """
-    result: dict[str, Any] = {"notification_pdf_url": "", "apply_url": "", "decoded_url": "", "fields": {}}
+    result: dict[str, Any] = {"notification_pdf_url": "", "apply_url": "", "decoded_url": "", "fields": {}, "raw_text": ""}
     if not article_url or article_url == "#" or requests is None or BeautifulSoup is None:
         return result
 
@@ -311,6 +324,7 @@ def extract_pdf_and_official_links(article_url: str, fallback_portal: str = "", 
 
         soup = BeautifulSoup(resp.text[:300000], "html.parser")
         body_txt = soup.get_text(" ", strip=True)[:8000]
+        result["raw_text"] = body_txt
         result["fields"] = _extract_fields_from_text(body_txt, title=title)
         pdf_candidates: list[tuple[int, str]] = []
         official_candidates: list[tuple[int, str]] = []
@@ -363,6 +377,7 @@ def extract_pdf_and_official_links(article_url: str, fallback_portal: str = "", 
                     if pr.ok and pr.content[:4] == b"%PDF":
                         reader = PdfReader(io.BytesIO(pr.content))
                         ptxt = " ".join((p.extract_text() or "") for p in reader.pages[:4])[:6000]
+                        result["raw_text"] = (ptxt + "\n" + result.get("raw_text", ""))[:8000]
                         pdf_fields = _extract_fields_from_text(ptxt, title=title)
                         result["fields"].update(pdf_fields)
                 except Exception:
@@ -725,6 +740,40 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
     posted_esc = html.escape(job.get("posted_date", ""))
     last_date_esc = html.escape(job.get("last_date", "Check Official Notice"))
     summary_esc = html.escape(job.get("summary", ""))
+    kn_summary = (job.get("kannada_summary") or "").strip()
+    kn_summary_block = (
+        f'\n      <div style="background:#f0f7ff;border-left:4px solid #0b4f8c;padding:12px 14px;border-radius:8px;margin:10px 0 14px;">'
+        f'<strong>ಕನ್ನಡ ಸಾರಾಂಶ (Quick Summary):</strong> {html.escape(kn_summary)}</div>'
+        if kn_summary
+        else ""
+    )
+    breakdown_rows = ""
+    if isinstance(job.get("post_breakdown"), list) and job["post_breakdown"]:
+        rows_html = "\n".join(
+            f"            <tr><td>{html.escape(str(r[0]))}</td><td><strong>{html.escape(str(r[1]))}</strong></td><td>{html.escape(str(r[2]))}</td></tr>"
+            for r in job["post_breakdown"]
+            if isinstance(r, (list, tuple)) and len(r) >= 3
+        )
+        if rows_html:
+            breakdown_rows = (
+                '\n      <h2>Post-wise Vacancy Breakdown / ಹುದ್ದೆಗಳ ವಿವರ</h2>\n'
+                '      <div class="table-wrap">\n'
+                '        <table class="structured-table">\n'
+                '          <thead><tr><th>Post Name</th><th>Vacancies</th><th>Qualification</th></tr></thead>\n'
+                f'          <tbody>\n{rows_html}\n          </tbody>\n'
+                '        </table>\n'
+                '      </div>'
+            )
+    custom_steps = job.get("how_to_apply_steps")
+    if isinstance(custom_steps, list) and custom_steps:
+        how_to_apply_items = "\n".join(f"        <li>{html.escape(str(s))}</li>" for s in custom_steps)
+    else:
+        how_to_apply_items = (
+            "        <li>Click <strong>Official Notification PDF / Notice</strong> below to check full eligibility, age limit, and syllabus details.</li>\n"
+            "        <li>Click <strong>Apply Online</strong> to open the official recruitment portal.</li>\n"
+            "        <li>Complete online registration, upload required documents, and pay the applicable fee before the last date.</li>\n"
+            "        <li>Save or print a copy of your submitted application form for future reference.</li>"
+        )
     pay_esc = html.escape(job.get("pay_scale", "As per official notification"))
     age_esc = html.escape(job.get("age_limit", "Check Official Notification"))
     sel_esc = html.escape(job.get("selection_process", "As per official board rules"))
@@ -981,7 +1030,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
 
       <h1>{title_esc}</h1>
       <img class="article-banner" src="../images/{slug}.svg" alt="{title_esc}" loading="lazy" />
-      <p class="article-lead">{summary_esc}</p>
+      <p class="article-lead">{summary_esc}</p>{kn_summary_block}
 
       <div class="ad-slot" data-ad-slot="inArticleTop"></div>
 
@@ -1014,6 +1063,8 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
           </tbody>
         </table>
       </div>
+
+{breakdown_rows}
 
       <h2 id="eligibility">Who Can Apply? Eligibility &amp; Age Relaxation / ಅರ್ಹತೆ ಮತ್ತು ವಯೋಮಿತಿ</h2>
       <div class="table-wrap">
@@ -1094,10 +1145,7 @@ def build_article_html(job: dict[str, Any], site_url: str) -> str:
 
       <h2 id="how-to-apply">How to Apply / ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ವಿಧಾನ</h2>
       <ol class="steps-list">
-        <li>Click <strong>Official Notification PDF / Notice</strong> below to check full eligibility, age limit, and syllabus details.</li>
-        <li>Click <strong>Apply Online</strong> to open the official recruitment portal.</li>
-        <li>Complete online registration, upload required documents, and pay the applicable fee before the last date.</li>
-        <li>Save or print a copy of your submitted application form for future reference.</li>
+{how_to_apply_items}
       </ol>
 
       <div class="ad-slot" data-ad-slot="inArticleMid"></div>
@@ -1409,6 +1457,21 @@ def main() -> int:
     seen_titles = {j["title"].lower().strip() for j in existing_jobs}
     new_count = 0
 
+    scout = ScoutAgent()
+    analyzer = AnalyzerAgent()
+    creator = CreatorAgent()
+    publisher = PublisherAgent()
+    pdf_hunter = PdfHunterAgent()
+    verifier = VerifierAgent()
+    scout_checked = 0
+    scout_rejected = 0
+    analyzed_count = 0
+    ai_count = 0
+    hunted_count = 0
+    pdfs_recovered = 0
+    reanalyzed_count = 0
+    providers_used: set[str] = set()
+
     if feedparser is not None and requests is not None:
         # 1. Direct official Karnataka & Central govt PDF notification scan
         existing_pdfs = {
@@ -1418,6 +1481,14 @@ def main() -> int:
         }
         official_pdf_jobs = fetch_official_pdf_jobs(seen_slugs, existing_pdfs, max_per_site=4)
         for job in official_pdf_jobs:
+            analysis, provider = analyzer.analyze(job, job.get("summary", ""))
+            analyzed_count += 1
+            providers_used.add(provider)
+            if provider != "heuristic":
+                ai_count += 1
+            job = creator.enrich_job(job, analysis, provider)
+            if not publisher.validate_job(job):
+                continue
             IMAGES_DIR.mkdir(parents=True, exist_ok=True)
             png_file = IMAGES_DIR / f"{job['slug']}.png"
             has_png = generate_banner_png(job, png_file)
@@ -1447,6 +1518,11 @@ def main() -> int:
             for entry in parsed.entries[:max_per_feed]:
                 title = clean_title(entry.get("title", ""))
                 if not title or title.lower() in seen_titles:
+                    continue
+                scout_checked += 1
+                is_rel, _reason = scout.is_relevant_candidate(title, entry.get("link", ""))
+                if not is_rel:
+                    scout_rejected += 1
                     continue
                 slug = slugify(title)
                 if slug in seen_slugs:
@@ -1495,6 +1571,32 @@ def main() -> int:
                     job["source_article_url"] = extracted["decoded_url"]
                 for k, v in (extracted.get("fields") or {}).items():
                     job[k] = v
+                raw_txt = extracted.get("raw_text", "")
+                if not job.get("notification_pdf_url"):
+                    hunted_count += 1
+                    fallback_portal = official_portal_url(org, cat, title)
+                    h_pdf, h_txt = pdf_hunter.hunt_pdf(job, fallback_portal, requests, BeautifulSoup, PdfReader)
+                    if h_pdf:
+                        job["notification_pdf_url"] = h_pdf
+                        pdfs_recovered += 1
+                        if h_txt:
+                            raw_txt = (h_txt + "\n" + raw_txt)[:8000]
+                analysis, provider = analyzer.analyze(job, raw_txt)
+                analyzed_count += 1
+                providers_used.add(provider)
+                if provider != "heuristic":
+                    ai_count += 1
+                if analysis.get("is_valid_job") is False:
+                    scout_rejected += 1
+                    continue
+                job = creator.enrich_job(job, analysis, provider)
+                if verifier.needs_reanalysis(job) and raw_txt.strip():
+                    re_analysis, re_prov = analyzer.analyze(job, raw_txt)
+                    job = creator.enrich_job(job, re_analysis, re_prov)
+                    reanalyzed_count += 1
+                job = verifier.verify_and_score(job)
+                if not publisher.validate_job(job):
+                    continue
                 job["pdf_v2_checked"] = True
                 job["details_v3_checked"] = True
                 IMAGES_DIR.mkdir(parents=True, exist_ok=True)
@@ -1606,6 +1708,20 @@ def main() -> int:
         )
 
     JOBS_JSON.write_text(json.dumps(existing_jobs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    report = publisher.build_report(
+        scout_checked=scout_checked,
+        scout_rejected=scout_rejected,
+        analyzed_count=analyzed_count,
+        ai_count=ai_count,
+        published_count=new_count,
+        providers_used=providers_used,
+    )
+    report["agents"]["5_pdf_hunter"] = {"hunted": hunted_count, "pdfs_recovered": pdfs_recovered}
+    report["agents"]["6_verifier"] = {"verified": analyzed_count, "reanalyzed": reanalyzed_count}
+    (DATA_DIR / "agent-report.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
 
     rebuild_sitemap(existing_jobs, site_url)
     post_daily_quiz_to_telegram(site_url)

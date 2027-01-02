@@ -24,19 +24,22 @@ jobs:
       - name: Install dependencies
         run: |
           pip install --upgrade pip
-          pip install requests beautifulsoup4 feedparser pillow
+          pip install requests beautifulsoup4 feedparser pillow pypdf
 
       - name: Fetch official job feeds & rebuild articles/sitemap
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python scripts/update_jobs.py
 
       - name: Commit & push updated jobs if changed
         run: |
           git config user.name "Karnataka Jobs Hub Bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/jobs.json data/archive-index.json data/archive/ data/.last_quiz_tg_date jobs/ images/ sitemap.xml
+          git add data/jobs.json data/archive-index.json data/archive/ data/.last_quiz_tg_date data/agent-report.json jobs/ images/ sitemap.xml
           if git diff --cached --quiet; then
             echo "No new job updates found."
           else
