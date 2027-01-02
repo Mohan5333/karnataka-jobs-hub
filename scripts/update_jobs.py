@@ -1597,7 +1597,8 @@ def main() -> int:
                 job = verifier.verify_and_score(job)
                 if not (job.get("notification_pdf_url") or "").lower().split("?")[0].endswith(".pdf"):
                     gen_pdf_path = IMAGES_DIR / "pdfs" / f"{slug}.pdf"
-                    if pdf_hunter.generate_fallback_pdf(job, gen_pdf_path):
+                    src_page = job.get("source_article_url") or job.get("apply_url") or job.get("official_url", "")
+                    if pdf_hunter.hunt_notice_image_as_pdf(job, src_page, gen_pdf_path, requests, BeautifulSoup) or pdf_hunter.generate_fallback_pdf(job, gen_pdf_path):
                         job["notification_pdf_url"] = f"{site_url}/images/pdfs/{slug}.pdf"
                         pdfs_recovered += 1
                 if not publisher.validate_job(job):
@@ -1657,7 +1658,8 @@ def main() -> int:
             job.update(verifier.verify_and_score(job))
             if not (job.get("notification_pdf_url") or "").lower().split("?")[0].endswith(".pdf"):
                 gen_pdf_path = IMAGES_DIR / "pdfs" / f"{job['slug']}.pdf"
-                if pdf_hunter.generate_fallback_pdf(job, gen_pdf_path):
+                src_page = job.get("source_article_url") or job.get("apply_url") or job.get("official_url", "")
+                if pdf_hunter.hunt_notice_image_as_pdf(job, src_page, gen_pdf_path, requests, BeautifulSoup) or pdf_hunter.generate_fallback_pdf(job, gen_pdf_path):
                     job["notification_pdf_url"] = f"{site_url}/images/pdfs/{job['slug']}.pdf"
                     pdfs_recovered += 1
                     pdfs_found += 1

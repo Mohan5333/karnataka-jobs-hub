@@ -269,6 +269,61 @@ class PdfHunterAgent:
             pass
         return "", ""
 
+    def hunt_notice_image_as_pdf(
+        self,
+        job: dict[str, Any],
+        page_url: str,
+        out_pdf_path: Any,
+        requests_mod: Any,
+        bs4_cls: Any,
+    ) -> bool:
+        """
+        If a source/official page has an image notice/banner (.jpg/.png/.webp)
+        instead of a .pdf, downloads that notice image and converts it into a PDF.
+        """
+        if not page_url or not page_url.startswith(("http://", "https://")) or requests_mod is None or bs4_cls is None:
+            return False
+        headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"}
+        skip_img = ("logo", "icon", "avatar", "favicon", "sprite", "ads", "adsterra", "facebook", "twitter", "whatsapp", "telegram")
+        try:
+            from PIL import Image
+            import io
+            from urllib.parse import urljoin
+
+            resp = requests_mod.get(page_url, headers=headers, timeout=10, allow_redirects=True)
+            if not resp.ok or "text/html" not in resp.headers.get("Content-Type", "").lower():
+                return False
+            soup = bs4_cls(resp.text[:300000], "html.parser")
+            candidates: list[str] = []
+            for tag in soup.find_all(["img", "a"]):
+                raw_src = tag.get("src") or tag.get("data-src") or tag.get("href") or ""
+                if not raw_src:
+                    continue
+                full = urljoin(resp.url or page_url, raw_src.strip())
+                low = full.lower().split("?")[0]
+                if not low.endswith((".jpg", ".jpeg", ".png", ".webp")):
+                    continue
+                alt_txt = (tag.get("alt") or tag.get_text(" ", strip=True) or "").lower()
+                if any(s in low or s in alt_txt for s in skip_img):
+                    continue
+                candidates.append(full)
+            for img_url in candidates[:5]:
+                ir = requests_mod.get(img_url, headers=headers, timeout=10)
+                if not ir.ok or len(ir.content) < 15000:
+                    continue
+                im = Image.open(io.BytesIO(ir.content))
+                if im.width < 300 or im.height < 200:
+                    continue
+                if im.mode != "RGB":
+                    im = im.convert("RGB")
+                out_pdf_path.parent.mkdir(parents=True, exist_ok=True)
+                im.save(str(out_pdf_path), "PDF", resolution=150.0)
+                if out_pdf_path.exists():
+                    return True
+        except Exception:
+            pass
+        return False
+
     def generate_fallback_pdf(self, job: dict[str, Any], out_pdf_path: Any) -> bool:
         """
         Generates a clean A4 Notification Summary PDF (via Pillow) when the
