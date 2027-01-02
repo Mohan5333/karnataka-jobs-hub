@@ -1608,33 +1608,51 @@ def main() -> int:
                 post_to_telegram(job, site_url, png_file if has_png else None)
                 new_count += 1
 
-        # Backfill real direct PDF / official links for up to 100 recent unchecked existing jobs per run
+        # Backfill real direct PDF / official links for up to 25 missing-PDF existing jobs per run (Agent 5 + Agent 6)
         backfilled = 0
         pdfs_found = 0
         decoded_ok = 0
         for job in existing_jobs:
-            if backfilled >= 60:
+            if backfilled >= 25:
                 break
-            if job.get("details_v3_checked"):
+            has_real_pdf = bool((job.get("notification_pdf_url") or "").lower().split("?")[0].endswith(".pdf"))
+            if has_real_pdf and job.get("details_v3_checked") and job.get("kannada_summary"):
+                continue
+            if job.get("pdf_hunted_v4") and has_real_pdf:
                 continue
             src_url = job.get("source_article_url") or job.get("official_url", "")
-            if not src_url or src_url == "#":
-                job["details_v3_checked"] = True
-                continue
-            extracted = extract_pdf_and_official_links(src_url, title=job.get("title", ""))
-            if extracted.get("decoded_url"):
-                job["source_article_url"] = extracted["decoded_url"]
-                decoded_ok += 1
-            if extracted["notification_pdf_url"]:
-                job["notification_pdf_url"] = extracted["notification_pdf_url"]
-                pdfs_found += 1
-            if extracted["apply_url"] and not job.get("apply_url"):
-                job["apply_url"] = extracted["apply_url"]
-            for k, v in (extracted.get("fields") or {}).items():
-                if not job.get(k) or str(job.get(k, "")).startswith(("Check ", "As per ")):
-                    job[k] = v
+            raw_txt = ""
+            if src_url and src_url != "#":
+                extracted = extract_pdf_and_official_links(src_url, title=job.get("title", ""))
+                if extracted.get("decoded_url"):
+                    job["source_article_url"] = extracted["decoded_url"]
+                    decoded_ok += 1
+                if extracted["notification_pdf_url"]:
+                    job["notification_pdf_url"] = extracted["notification_pdf_url"]
+                    pdfs_found += 1
+                if extracted["apply_url"] and not job.get("apply_url"):
+                    job["apply_url"] = extracted["apply_url"]
+                for k, v in (extracted.get("fields") or {}).items():
+                    if not job.get(k) or str(job.get(k, "")).startswith(("Check ", "As per ")):
+                        job[k] = v
+                raw_txt = extracted.get("raw_text", "")
+            if not (job.get("notification_pdf_url") or "").lower().split("?")[0].endswith(".pdf"):
+                hunted_count += 1
+                fb_portal = official_portal_url(job.get("organization", ""), job.get("category", ""), job.get("title", ""))
+                h_pdf, h_txt = pdf_hunter.hunt_pdf(job, fb_portal, requests, BeautifulSoup, PdfReader)
+                if h_pdf:
+                    job["notification_pdf_url"] = h_pdf
+                    pdfs_recovered += 1
+                    pdfs_found += 1
+                    if h_txt:
+                        raw_txt = (h_txt + "\n" + raw_txt)[:8000]
+            if not job.get("kannada_summary") or verifier.needs_reanalysis(job):
+                an_b, prov_b = analyzer.analyze(job, raw_txt)
+                job.update(creator.enrich_job(job, an_b, prov_b))
+            job.update(verifier.verify_and_score(job))
             job["pdf_v2_checked"] = True
             job["details_v3_checked"] = True
+            job["pdf_hunted_v4"] = True
             backfilled += 1
             time.sleep(0.2)
         if backfilled:
