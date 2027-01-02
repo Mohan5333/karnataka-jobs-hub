@@ -1325,12 +1325,6 @@ def post_to_telegram(job: dict[str, Any], site_url: str, png_path: Path | None =
         return
 
     article_url = f"{site_url}/jobs/{job['slug']}"
-    pdf_url = (job.get("notification_pdf_url") or "").strip()
-    pdf_line = (
-        f"\n📄 <a href=\"{html.escape(pdf_url)}\">Official Notification PDF</a>"
-        if pdf_url.lower().split("?")[0].endswith(".pdf")
-        else ""
-    )
     caption = (
         f"🆕 <b>{html.escape(job['title'])}</b>\n\n"
         f"🏢 {html.escape(job.get('organization', 'Govt Board'))}\n"
@@ -1338,7 +1332,6 @@ def post_to_telegram(job: dict[str, Any], site_url: str, png_path: Path | None =
         f"🎓 {html.escape(job.get('education', 'Check Notification'))}\n"
         f"📅 Posted: {html.escape(job.get('posted_date', ''))}\n\n"
         f"👉 <a href=\"{article_url}\">Read Full Details &amp; Apply</a>"
-        f"{pdf_line}"
     )
     try:
         if png_path and png_path.exists():
