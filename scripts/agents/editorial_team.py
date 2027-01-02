@@ -523,7 +523,22 @@ class MonitorAgent:
         repaired_pdfs = 0
         missing_html = 0
 
-        for job in jobs[:50]:
+        for job in jobs[:100]:
+            title = str(job.get("title", ""))
+            summary = str(job.get("summary", ""))
+            combo = f"{title} {summary}"
+            if str(job.get("vacancies", "")).strip() in ("", "Check Notification", "Check Official Notice"):
+                m_vac = re.search(r"\b(\d[\d,]{0,5})\s*(?:posts?|vacancies|openings|seats)\b", combo, re.I)
+                if m_vac:
+                    job["vacancies"] = f"{m_vac.group(1)} Posts"
+            if str(job.get("last_date", "")).strip() in ("", "Check Official Notice", "Check Notification"):
+                m_dt = re.search(
+                    r"(?:last\s*date|closing\s*date|apply\s*(?:by|till|before)|ends?\s*on)[:\s-]*(\d{1,2}[-/\s](?:[A-Za-z]{3,9}|\d{1,2})[-/\s]\d{2,4}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})",
+                    combo,
+                    re.I,
+                )
+                if m_dt:
+                    job["last_date"] = m_dt.group(1).strip()
             if not (job.get("kannada_summary") or "").strip():
                 org = job.get("organization", "Government Board")
                 title = job.get("title", "Recruitment Notification")
