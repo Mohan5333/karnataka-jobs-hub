@@ -554,14 +554,15 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
   background: #0b4f8c;
   color: #fff;
   text-align: left;
-  padding: 8px 10px;
+  padding: 7px 7px;
   font-weight: 700;
-  white-space: nowrap;
+  font-size: 0.8rem;
 }
 .job-table td, .info-table td {
-  padding: 9px 10px;
+  padding: 8px 7px;
   border-bottom: 1px solid #e6ecf2;
   vertical-align: top;
+  font-size: 0.82rem;
 }
 .job-table tbody tr:nth-child(even) { background: #f8fafc; }
 .job-table tbody tr:hover { background: #eef5fc; }
@@ -832,8 +833,10 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
   .quick-boxes { grid-template-columns: 1fr; }
   .hero h1 { font-size: 1.25rem; }
   .brand-title { font-size: 1.15rem; }
-  .job-table th:nth-child(3),
-  .job-table td:nth-child(3) { display: none; }
+  .job-table th:nth-child(1),
+  .job-table td:nth-child(1),
+  .job-table th:nth-child(4),
+  .job-table td:nth-child(4) { display: none; }
 }
 
 /* Daily Quiz & Mock Test UI (reuses existing site palette & font family) */

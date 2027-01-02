@@ -160,7 +160,10 @@
           </td>
           <td style="font-size:0.82rem;">${esc(j.education)}</td>
           <td style="white-space:nowrap;"><strong>${esc(j.last_date)}</strong></td>
-          <td style="white-space:nowrap;"><a class="pill" style="padding:4px 10px;font-size:0.76rem;background:#0b4f8c;color:#fff;border-color:#0b4f8c;" href="${jobHref(j)}">Get Details &rarr;</a></td>
+          <td style="white-space:nowrap;">
+            <a class="pill" style="padding:4px 8px;font-size:0.74rem;background:#0b4f8c;color:#fff;border-color:#0b4f8c;display:inline-block;" href="${jobHref(j)}">Get Details &rarr;</a>
+            ${j.notification_pdf_url && String(j.notification_pdf_url).toLowerCase().includes('.pdf') ? `<div style="margin-top:4px;"><a style="font-size:0.72rem;color:#dc2626;font-weight:700;" href="${esc(j.notification_pdf_url)}" target="_blank" rel="noopener noreferrer">Official PDF</a></div>` : ''}
+          </td>
         </tr>
       `).join('');
     };
