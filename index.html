@@ -173,6 +173,16 @@
           </ul>
         </section>
 
+        <!-- Live Portal Metrics Strip -->
+        <section class="card" id="live-metrics-bar" style="padding:10px 14px;background:linear-gradient(90deg,#0b4f8c,#1d4ed8);color:#fff;margin-bottom:12px;" aria-label="Live Job Statistics">
+          <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;font-size:0.86rem;">
+            <span><strong>Total Open Notifications:</strong> <span id="stat-total-jobs">...</span></span>
+            <span><strong>Karnataka State:</strong> <span id="stat-ka-jobs">...</span></span>
+            <span><strong>Central / Railway / Bank:</strong> <span id="stat-central-jobs">...</span></span>
+            <span><strong>AI Verified:</strong> <span id="stat-ai-jobs">24/7 Auto-Updated</span></span>
+          </div>
+        </section>
+
         <!-- Latest Job Notifications Table -->
         <section class="card">
           <div class="section-header">
@@ -183,14 +193,16 @@
             <table class="job-table">
               <thead>
                 <tr>
-                  <th>Post / Recruitment Board</th>
-                  <th>Category</th>
+                  <th>Post Date</th>
+                  <th>Recruitment Board</th>
+                  <th>Post Name &amp; Vacancies</th>
                   <th>Qualification</th>
                   <th>Last Date</th>
+                  <th>More Information</th>
                 </tr>
               </thead>
               <tbody id="latest-jobs-body">
-                <tr><td colspan="4" class="empty-state">Loading latest job notifications...</td></tr>
+                <tr><td colspan="6" class="empty-state">Loading latest job notifications...</td></tr>
               </tbody>
             </table>
           </div>

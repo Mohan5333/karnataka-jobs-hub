@@ -126,15 +126,27 @@
     }
 
     // Latest Notifications Table
+    const statTotal = document.getElementById('stat-total-jobs');
+    const statKa = document.getElementById('stat-ka-jobs');
+    const statCentral = document.getElementById('stat-central-jobs');
+    if (statTotal) statTotal.textContent = String(jobs.length);
+    if (statKa) statKa.textContent = String(jobs.filter((j) => (j.state || '').toLowerCase() === 'karnataka').length);
+    if (statCentral) statCentral.textContent = String(jobs.filter((j) => (j.state || '').toLowerCase() !== 'karnataka').length);
+
     const renderTable = (list) => {
       const tbody = document.getElementById('latest-jobs-body');
       if (!tbody) return;
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No matching notifications found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No matching notifications found.</td></tr>';
         return;
       }
       tbody.innerHTML = list.slice(0, 20).map((j) => `
         <tr>
+          <td style="white-space:nowrap;font-size:0.8rem;color:#475569;">${esc(j.posted_date)}</td>
+          <td>
+            <div style="font-weight:600;color:#0f172a;font-size:0.84rem;">${esc(j.organization)}</div>
+            <div style="font-size:0.74rem;color:#64748b;">${esc(j.category)}</div>
+          </td>
           <td>
             <div class="job-row-flex">
               <a href="${jobHref(j)}"><img class="job-thumb" src="images/${encodeURIComponent(j.slug)}.svg" alt="" loading="lazy" /></a>
@@ -142,16 +154,13 @@
                 <a class="job-link" href="${jobHref(j)}">${esc(j.title)}</a>
                 ${j.is_new ? '<span class="badge-new">New</span>' : ''}
                 ${isUpcoming(j) ? '<span class="badge badge-upcoming">Upcoming</span>' : ''}
-                <div style="font-size:0.78rem;color:#526071;">${esc(j.organization)}</div>
+                <div style="font-size:0.76rem;color:#0b4f8c;font-weight:600;">${esc(j.vacancies || 'Check Notification')}</div>
               </div>
             </div>
           </td>
-          <td>${esc(j.category)}</td>
-          <td>${esc(j.education)}</td>
-          <td>
-            <strong>${esc(j.last_date)}</strong>
-            <div style="font-size:0.76rem;color:#64748b;">Posted: ${esc(j.posted_date)}</div>
-          </td>
+          <td style="font-size:0.82rem;">${esc(j.education)}</td>
+          <td style="white-space:nowrap;"><strong>${esc(j.last_date)}</strong></td>
+          <td style="white-space:nowrap;"><a class="pill" style="padding:4px 10px;font-size:0.76rem;background:#0b4f8c;color:#fff;border-color:#0b4f8c;" href="${jobHref(j)}">Get Details &rarr;</a></td>
         </tr>
       `).join('');
     };
